@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首爾五天四夜自由行 (12/5 - 12/9)｜專屬旅遊手帳</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC 與 Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#1E293B',
+                            900: '#0F172A',
+                        },
+                        coral: {
+                            500: '#F97316',
+                            600: '#EA580C',
+                        },
+                        naver: {
+                            500: '#03C75A',
+                            600: '#02B150',
+                        },
+                        warmbg: '#FAF8F5',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8F5;
+            color: #1E293B;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 隱藏橫向捲軸但保留滑動功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 平滑過渡動畫 */
+        .card-hover {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .card-hover:active {
+            transform: scale(0.99);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24">
+
+    <!-- 頂部導覽與行程總覽 Header -->
+    <header class="bg-navy-900 text-white sticky top-0 z-30 shadow-md">
+        <div class="max-w-3xl mx-auto px-4 pt-4 pb-3">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-coral-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">SEOUL 2026</span>
+                        <span class="text-slate-300 text-xs">12/5 (六) - 12/9 (三)｜2大1小親子行</span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-bold mt-1 tracking-tight">首爾親子行 5天4夜專屬旅遊 APP</h1>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <!-- 航班與飯店速查按鈕 -->
+                    <button onclick="toggleFlightModal()" class="flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-xl transition">
+                        <i data-lucide="plane" class="w-4 h-4 text-coral-500"></i>
+                        <span>航班・住宿・禁忌</span>
+                    </button>
+                    <!-- 設定與備份按鈕 -->
+                    <button onclick="toggleSettingsModal()" class="p-2 bg-white/10 hover:bg-white/20 text-white rounded-xl transition" title="資料備份與重置">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 天數切換分頁列 -->
+            <nav id="dayTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar mt-4 pb-1">
+                <!-- 由 JS 動態生成分頁按鈕 -->
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="max-w-3xl mx-auto px-4 pt-4 space-y-5">
+
+        <!-- 行程檢視區塊 (Day 1 ~ Day 5) -->
+        <div id="itineraryView" class="space-y-5">
+            
+            <!-- 1. 天氣預報與穿搭建議卡片 -->
+            <section id="weatherCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <!-- 由 JS 動態渲染 -->
+            </section>
+
+            <!-- 2. 每日重點提醒事項 -->
+            <section class="bg-amber-50/80 rounded-2xl p-4 border border-amber-200/70 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="p-1.5 bg-amber-500/15 text-amber-700 rounded-lg">
+                            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                        </div>
+                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">今日重點提醒 & 檢查清單</h2>
+                    </div>
+                    <button onclick="openAddReminderModal()" class="text-xs font-medium text-amber-800 bg-amber-200/60 hover:bg-amber-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增提醒
+                    </button>
+                </div>
+                <ul id="reminderList" class="space-y-2">
+                    <!-- 由 JS 動態渲染 -->
+                </ul>
+            </section>
+
+            <!-- 3. 行程時間軸標題與快速操作 -->
+            <section>
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h2 id="dayTitle" class="font-bold text-lg text-navy-900">Day 1 行程時間軸</h2>
+                        <p id="daySubtitle" class="text-xs text-slate-500 mt-0.5">點擊卡片可編輯微調，或一鍵開啟 Naver Map 導航</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="dayExpenseBadge" onclick="switchTab('expenses')" class="cursor-pointer bg-slate-200/70 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-2.5 py-1.5 rounded-xl transition">
+                            今日花費: NT$0
+                        </span>
+                        <button onclick="openItemModal()" class="bg-coral-500 hover:bg-coral-600 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5 transition">
+                            <i data-lucide="plus" class="w-4 h-4"></i> 新增行程
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 行程卡片列表 -->
+                <div id="timelineList" class="space-y-3.5">
+                    <!-- 由 JS 動態渲染 -->
+                </div>
+
+                <!-- 底部新增景點按鈕 -->
+                <button onclick="openItemModal()" class="mt-4 w-full py-3 rounded-2xl border-2 border-dashed border-coral-300 text-coral-600 hover:bg-coral-50 font-bold text-sm flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>＋ 新增景點 / 購物點</span>
+                </button>
+            </section>
+        </div>
+
+        <!-- 記帳總覽檢視區塊 -->
+        <div id="expensesView" class="hidden space-y-5">
+            <!-- 匯率設定與總花費儀表板 -->
+            <section class="bg-navy-900 text-white rounded-2xl p-5 shadow-md">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
+                    <div>
+                        <p class="text-xs text-slate-400">五天四夜總花費統計 (台幣 / 韓元)</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span id="totalTwdDisplay" class="text-3xl font-bold text-coral-500">NT$ 0</span>
+                            <span id="totalKrwDisplay" class="text-sm text-slate-300">(₩ 0)</span>
+                        </div>
+                        <div class="mt-2 flex items-center gap-2 text-xs">
+                            <span class="text-slate-400">旅遊預算：NT$</span>
+                            <input type="number" id="budgetTwdInput" step="1000" value="60000" onchange="updateBudgetTwd(this.value)" class="w-20 bg-navy-800 text-white font-bold px-2 py-0.5 rounded border border-white/20 focus:outline-none focus:border-coral-500">
+                            <span id="remainingBudgetDisplay" class="text-emerald-400 font-semibold">剩餘 NT$ 60,000</span>
+                        </div>
+                    </div>
+                    <div class="bg-white/10 rounded-xl p-2.5 text-right">
+                        <label for="exchangeRateInput" class="block text-[11px] text-slate-300">自訂匯率 (1 TWD = ? KRW)</label>
+                        <div class="flex items-center justify-end gap-1 mt-1">
+                            <span class="text-xs text-slate-400">1 :</span>
+                            <input type="number" id="exchangeRateInput" step="0.1" value="42.5" onchange="updateExchangeRate(this.value)" class="w-16 bg-navy-800 text-white text-sm font-bold text-right px-2 py-1 rounded-lg border border-white/20 focus:outline-none focus:border-coral-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 分類花費統計條 -->
+                <div class="mt-4">
+                    <p class="text-xs font-medium text-slate-300 mb-2.5">各分類花費佔比</p>
+                    <div id="categoryStats" class="space-y-2">
+                        <!-- 由 JS 動態渲染 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 新增記帳表單卡片 -->
+            <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <h3 class="font-bold text-base text-navy-900 mb-3 flex items-center gap-2">
+                    <i data-lucide="wallet" class="w-4 h-4 text-coral-500"></i>
+                    <span>新增一筆花費</span>
+                </h3>
+                <form id="expenseForm" onsubmit="handleAddExpense(event)" class="space-y-3">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">日期</label>
+                            <select id="expDay" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-coral-500">
+                                <option value="行前">行前預付</option>
+                                <option value="Day 1" selected>Day 1 (12/5)</option>
+                                <option value="Day 2">Day 2 (12/6)</option>
+                                <option value="Day 3">Day 3 (12/7)</option>
+                                <option value="Day 4">Day 4 (12/8)</option>
+                                <option value="Day 5">Day 5 (12/9)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">分類</label>
+                            <select id="expCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-coral-500">
+                                <option value="餐飲美食">🍗 餐飲美食</option>
+                                <option value="美妝購物">💄 美妝購物</option>
+                                <option value="潮牌服飾">🧥 潮牌服飾</option>
+                                <option value="親子樂園/門票">🎡 親子樂園/門票</option>
+                                <option value="交通移動">🚇 交通移動</option>
+                                <option value="伴手禮/超市">🛒 伴手禮/超市</option>
+                                <option value="住宿雜支">🏨 住宿雜支</option>
+                            </select>
+                        </div>
+                        <div class="col-span-2">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">項目名稱與備註</label>
+                            <input type="text" id="expTitle" required placeholder="例如：Olive Young 明洞旗艦店 (退稅後)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-coral-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">幣別</label>
+                            <select id="expCurrency" onchange="updateLiveConversion()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:border-coral-500">
+                                <option value="KRW" selected>🇰🇷 韓元 (KRW)</option>
+                                <option value="TWD">🇹🇼 台幣 (TWD)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-600 mb-1">金額</label>
+                            <input type="number" id="expAmount" required min="1" step="any" oninput="updateLiveConversion()" placeholder="輸入金額" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:border-coral-500">
+                        </div>
+                        <div class="col-span-2 sm:col-span-1">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">付款方式</label>
+                            <select id="expPayment" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-coral-500">
+                                <option value="WOWPASS">💳 WOWPASS</option>
+                                <option value="韓元現金">💵 韓元現金</option>
+                                <option value="信用卡">💳 信用卡</option>
+                                <option value="T-money">🚇 T-money</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <span id="liveConversionHint" class="text-xs text-slate-500">即時換算：約 NT$ 0</span>
+                        <button type="submit" class="bg-coral-500 hover:bg-coral-600 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i> 記上一筆
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 記帳明細列表 -->
+            <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-base text-navy-900">消費明細紀錄</h3>
+                    <div class="flex items-center gap-2">
+                        <button onclick="exportExpensesCSV()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> 匯出 CSV
+                        </button>
+                        <select id="filterExpDay" onchange="renderExpenses()" class="text-xs bg-slate-100 border-none rounded-lg px-2.5 py-1.5 text-slate-700 font-medium">
+                            <option value="ALL">全部日期</option>
+                            <option value="行前">行前預付</option>
+                            <option value="Day 1">Day 1 (12/5)</option>
+                            <option value="Day 2">Day 2 (12/6)</option>
+                            <option value="Day 3">Day 3 (12/7)</option>
+                            <option value="Day 4">Day 4 (12/8)</option>
+                            <option value="Day 5">Day 5 (12/9)</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="expenseList" class="divide-y divide-slate-100">
+                    <!-- 由 JS 動態渲染 -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- 底部固定快捷列 (手機版友善操作) -->
+    <footer class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-20">
+        <div class="max-w-3xl mx-auto px-4 py-2 flex items-center justify-around">
+            <button onclick="switchTab(currentDay)" id="navBtnItinerary" class="flex flex-col items-center gap-0.5 py-1 px-4 text-coral-600 font-bold text-xs">
+                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                <span>每日行程</span>
+            </button>
+            <button onclick="openItemModal()" class="flex items-center gap-1.5 bg-navy-900 text-white px-4 py-2 rounded-full text-xs font-bold shadow-md -mt-4 border-4 border-warmbg">
+                <i data-lucide="plus" class="w-4 h-4 text-coral-500"></i>
+                <span>新增景點</span>
+            </button>
+            <button onclick="switchTab('expenses')" id="navBtnExpenses" class="flex flex-col items-center gap-0.5 py-1 px-4 text-slate-500 font-medium text-xs">
+                <i data-lucide="circle-dollar-sign" class="w-5 h-5"></i>
+                <span>旅遊記帳</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- ==================== 彈出視窗區 (Modals) ==================== -->
+
+    <!-- 1. 航班與訂位資訊 Modal -->
+    <div id="flightModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-5 shadow-xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="plane-takeoff" class="w-5 h-5 text-coral-500"></i>
+                    <h3 class="font-bold text-lg text-navy-900">航班・雙飯店司機卡・行前禁忌</h3>
+                </div>
+                <button onclick="toggleFlightModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="mt-4 space-y-4 text-sm">
+                <!-- 訂位代號摘要 -->
+                <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 flex items-center justify-between">
+                    <div>
+                        <span class="text-xs text-slate-500">長榮航空訂位代號 (PNR)</span>
+                        <p class="text-lg font-bold text-navy-900 tracking-wider">ERN3VG</p>
+                    </div>
+                    <button onclick="copyText('ERN3VG', '訂位代號 ERN3VG')" class="bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-medium px-3 py-1.5 rounded-lg flex items-center gap-1">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> 複製代號
+                    </button>
+                </div>
+
+                <!-- 去程航班 -->
+                <div class="border border-slate-200 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between text-xs font-bold text-coral-600 mb-2">
+                        <span>去程｜2026年12月5日 (週六)</span>
+                        <span>長榮航空 BR160</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xl font-bold text-navy-900">15:15</p>
+                            <p class="text-xs text-slate-600 mt-0.5">桃園機場 T2 (TPE)</p>
+                        </div>
+                        <div class="flex-1 px-4 text-center">
+                            <span class="text-[11px] text-slate-400 block">直飛約 2h 30m</span>
+                            <div class="border-t border-dashed border-slate-300 my-1 relative">
+                                <i data-lucide="plane" class="w-3.5 h-3.5 text-slate-400 absolute -top-2 left-1/2 -translate-x-1/2 bg-white px-0.5"></i>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xl font-bold text-navy-900">18:45</p>
+                            <p class="text-xs text-slate-600 mt-0.5">首爾仁川 T1 (ICN)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 回程航班 -->
+                <div class="border border-slate-200 rounded-xl p-3.5">
+                    <div class="flex items-center justify-between text-xs font-bold text-navy-800 mb-2">
+                        <span>回程｜2026年12月9日 (週三)</span>
+                        <span>長榮航空 BR155</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xl font-bold text-navy-900">20:15</p>
+                            <p class="text-xs text-slate-600 mt-0.5">首爾金浦 I (GMP)</p>
+                        </div>
+                        <div class="flex-1 px-4 text-center">
+                            <span class="text-[11px] text-slate-400 block">直飛約 2h 45m</span>
+                            <div class="border-t border-dashed border-slate-300 my-1 relative">
+                                <i data-lucide="plane" class="w-3.5 h-3.5 text-slate-400 absolute -top-2 left-1/2 -translate-x-1/2 bg-white px-0.5"></i>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xl font-bold text-navy-900">22:00</p>
+                            <p class="text-xs text-slate-600 mt-0.5">台北松山 T1 (TSA)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 雙飯店韓文司機卡 -->
+                <div class="space-y-2.5">
+                    <h4 class="text-xs font-bold text-slate-700 flex items-center gap-1">
+                        <i data-lucide="building-2" class="w-4 h-4 text-purple-600"></i> 雙飯店住宿與韓文司機速查卡（可給司機看）
+                    </h4>
+
+                    <!-- 飯店 1: L7 弘大 -->
+                    <div class="bg-purple-50/70 border border-purple-200/80 rounded-xl p-3.5 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-purple-800">12/05 – 12/07（前2晚）樂天 L7 弘大飯店</span>
+                            <button onclick="copyText('L7 홍대 / 서울 마포구 양화로 141', 'L7弘大韓文地址')" class="text-[11px] bg-white border border-purple-200 text-purple-700 px-2 py-0.5 rounded-md font-medium">
+                                複製地址
+                            </button>
+                        </div>
+                        <p class="text-base font-bold text-navy-900">L7 홍대</p>
+                        <p class="text-xs font-mono text-slate-700">서울 마포구 양화로 141</p>
+                        <p class="text-[11px] text-slate-600">弘大入口站 1 號出口手扶梯步行 2 分鐘，大廳設有 WOWPASS 換匯機台。</p>
+                    </div>
+
+                    <!-- 飯店 2: 明洞九樹 2 號店 -->
+                    <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-xl p-3.5 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-indigo-800">12/07 – 12/09（後2晚）九樹帕那斯首爾明洞 2 號店</span>
+                            <button onclick="copyText('나인트리 프리미어 호텔 명동 2 / 서울 중구 마른내로 28', '明洞九樹2號店韓文地址')" class="text-[11px] bg-white border border-indigo-200 text-indigo-700 px-2 py-0.5 rounded-md font-medium">
+                                複製地址
+                            </button>
+                        </div>
+                        <p class="text-base font-bold text-navy-900">나인트리 프리미어 호텔 명동 2</p>
+                        <p class="text-xs font-mono text-slate-700">서울 중구 마른내로 28</p>
+                        <p class="text-[11px] text-slate-600">3F 提供 9 種專屬自選枕頭；大廳提供免費行李秤重與寄放服務。</p>
+                    </div>
+                </div>
+
+                <!-- 卡片與退稅攻略 -->
+                <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-950 space-y-1.5">
+                    <p class="font-bold flex items-center gap-1 text-emerald-800"><i data-lucide="credit-card" class="w-4 h-4 text-emerald-600"></i> 交通卡＆現場退稅攻略</p>
+                    <p>• <strong>大人 WOWPASS</strong>：L7 弘大大廳機台可直接插台幣千元鈔兌換韓元並儲值刷卡。</p>
+                    <p>• <strong>9 歲女兒兒童 T-money</strong>：超商購買兒童卡後，<strong>務必出示女兒護照請店員登錄出生年月日</strong>，即享韓國地鐵與公車兒童半價優惠！</p>
+                    <p>• <strong>現場即時退稅</strong>：單筆滿 <strong>₩15,000</strong> 出示「護照實體本」直接扣稅（Olive Young、樂天超市等）。</p>
+                </div>
+
+                <!-- 行前＆行李禁忌檢查清單 -->
+                <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-xs text-rose-950 space-y-1.5">
+                    <p class="font-bold flex items-center gap-1 text-rose-800"><i data-lucide="alert-triangle" class="w-4 h-4 text-rose-600"></i> 行前＆韓國海關行李禁忌檢查</p>
+                    <p>• <strong>電子入境卡 (e-Arrival Card)</strong>：起飛前 72 小時內務必線上填寫完成（含 2 大 1 小）。</p>
+                    <p>• <strong>嚴禁託運（必須隨身手提）</strong>：<strong>暖暖包</strong>（含鐵粉氧化物質，託運會被開箱沒收！）與 <strong>行動電源 / 鋰電池</strong>。</p>
+                    <p>• <strong>嚴禁攜帶入境韓國</strong>：日本 <strong>EVE 止痛藥</strong>（含 Allylisopropylacetylurea 成分，韓國列為管制違禁品，切勿誤帶！）。</p>
+                    <p>• <strong>環保法規自備備品</strong>：韓國飯店皆不免費提供一次性牙刷、牙膏，請務必自備。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. 新增 / 編輯行程景點 Modal -->
+    <div id="itemModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 id="itemModalTitle" class="font-bold text-lg text-navy-900">新增行程景點</h3>
+                <button onclick="closeItemModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="itemForm" onsubmit="saveItineraryItem(event)" class="mt-4 space-y-3.5 text-sm">
+                <input type="hidden" id="editItemId">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">時間</label>
+                        <input type="text" id="itemTime" required placeholder="例如：14:00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-coral-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">行程分類</label>
+                        <select id="itemCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-coral-500">
+                            <option value="購物">🛍️ 購物</option>
+                            <option value="親子樂園">🎡 親子樂園</option>
+                            <option value="美食">🍗 美食</option>
+                            <option value="文化體驗">🏯 文化體驗</option>
+                            <option value="交通">🚇 交通</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">景點 / 餐廳名稱 (中文)</label>
+                    <input type="text" id="itemTitle" required placeholder="例如：Olive Young 弘大旗艦店" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-coral-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">
+                        Naver Map 韓文關鍵字 (主要 / 方案 A) <span class="text-naver-600 font-normal">(導航與給司機看最準確)</span>
+                    </label>
+                    <input type="text" id="itemNaverQuery" required placeholder="例如：백년토종삼계탕 홍대본점" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-naver-500">
+                </div>
+
+                <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/80 space-y-2.5">
+                    <p class="text-[11px] font-bold text-slate-600 flex items-center gap-1">
+                        <i data-lucide="git-branch" class="w-3.5 h-3.5 text-coral-500"></i> 選填：若有「二選一 / 方案 B」備案地點
+                    </p>
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-600 mb-1">方案 B 地點名稱</label>
+                        <input type="text" id="itemAltTitle" placeholder="例如：B. 橋村炸雞 弘大店" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-coral-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-600 mb-1">方案 B Naver Map 韓文關鍵字</label>
+                        <input type="text" id="itemAltNaverQuery" placeholder="例如：교촌치킨 홍대점" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-naver-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">親子 / 購物亮點說明</label>
+                    <textarea id="itemNote" rows="3" placeholder="例如：單筆滿 ₩15,000 出示護照現場免稅..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-coral-500"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeItemModal()" class="px-4 py-2 rounded-xl text-slate-600 bg-slate-100 hover:bg-slate-200 font-medium">取消</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-white bg-coral-500 hover:bg-coral-600 font-semibold shadow-sm">儲存行程</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. 編輯天氣備註 Modal -->
+    <div id="weatherModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-bold text-base text-navy-900">微調今日天氣與穿搭備註</h3>
+                <button onclick="closeWeatherModal()" class="p-1 text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveWeatherEdit(event)" class="mt-4 space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">天氣狀況圖示</label>
+                    <select id="weatherIconInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                        <option value="sun">☀️ 晴朗乾冷</option>
+                        <option value="cloud-sun">⛅ 晴時多雲</option>
+                        <option value="cloud">☁️ 多雲陰天</option>
+                        <option value="snowflake">❄️ 低溫降雪</option>
+                        <option value="cloud-rain">🌧️ 有雨備案</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">氣溫區間</label>
+                    <input type="text" id="weatherTempInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">穿搭與天候提醒</label>
+                    <textarea id="weatherTipInput" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeWeatherModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600">取消</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-navy-900 text-white font-semibold">更新</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. 新增每日提醒 Modal -->
+    <div id="reminderModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
+            <h3 class="font-bold text-base text-navy-900 mb-3">新增今日提醒事項</h3>
+            <form onsubmit="addReminder(event)" class="space-y-3 text-sm">
+                <input type="text" id="newReminderText" required placeholder="例如：記得帶轉接頭、預約18:00烤肉" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500">
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeReminderModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600">取消</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-white font-semibold">新增</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. 資料備份與重置 Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-bold text-lg text-navy-900">資料管理與分享備份</h3>
+                <button onclick="toggleSettingsModal()" class="p-1.5 text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="mt-4 space-y-3 text-sm">
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    所有修改與記帳皆自動儲存在您的手機/電腦瀏覽器中。若要分享給旅伴，可匯出備份檔傳給對方匯入。
+                </p>
+                <button onclick="exportData()" class="w-full flex items-center justify-center gap-2 bg-navy-900 hover:bg-navy-800 text-white font-medium py-2.5 px-4 rounded-xl transition">
+                    <i data-lucide="download" class="w-4 h-4"></i> 匯出行程與記帳 JSON 備份
+                </button>
+                <label class="w-full flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium py-2.5 px-4 rounded-xl transition cursor-pointer">
+                    <i data-lucide="upload" class="w-4 h-4"></i> 匯入旅伴的 JSON 備份檔
+                    <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+                </label>
+                <div class="pt-3 border-t border-slate-100">
+                    <button onclick="confirmResetData()" class="w-full flex items-center justify-center gap-2 text-rose-600 hover:bg-rose-50 font-medium py-2 px-4 rounded-xl transition text-xs">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> 重置為預設首爾五天四夜行程
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂 Toast 提示訊息 (取代 alert) -->
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-navy-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-naver-500"></i>
+        <span id="toastMsg">操作成功</span>
+    </div>
+
+    <!-- 自訂確認重置對話框 (取代 confirm) -->
+    <div id="resetConfirmModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl text-center">
+            <div class="w-10 h-10 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="alert-circle" class="w-5 h-5"></i>
+            </div>
+            <h4 class="font-bold text-base text-navy-900">確定要重置所有資料嗎？</h4>
+            <p class="text-xs text-slate-500 mt-1">這將會清除您自訂的行程修改與記帳紀錄，恢復成初始預設值。</p>
+            <div class="flex gap-2 mt-4">
+                <button onclick="document.getElementById('resetConfirmModal').classList.add('hidden')" class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">取消</button>
+                <button onclick="executeResetData()" class="flex-1 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">確定重置</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 預設資料結構 (《首爾親子行》5天4夜 12/5 - 12/9) ====================
+        const DEFAULT_DATA = {
+            exchangeRate: 42.5,
+            budgetTwd: 60000,
+            days: [
+                {
+                    id: 'day1',
+                    label: 'Day 1',
+                    date: '12/5 (六)',
+                    theme: '抵達弘大 ➔ WOWPASS換匯 ➔ 宵夜＆兒童卡',
+                    weather: {
+                        icon: 'cloud-sun',
+                        condition: '晴時多雲',
+                        temp: '-2°C ~ 5°C',
+                        feelsLike: '日出 07:31 / 日落 17:14｜傍晚體感 -4°C',
+                        tip: '洋蔥式穿搭：內搭發熱衣＋刷毛上衣＋防風羽絨外套，傍晚出機場記得戴毛帽與手套。'
+                    },
+                    reminders: [
+                        { id: 'r1-1', text: '72 小時內已完成電子入境卡 (e-Arrival Card) 填寫', done: false },
+                        { id: 'r1-2', text: '檢查隨身包：暖暖包、行動電源必須隨身手提（嚴禁託運）；未帶日本 EVE 止痛藥', done: false },
+                        { id: 'r1-3', text: '超商買女兒 T-money 兒童卡，務必出示護照請店員登錄生日享半價', done: false },
+                        { id: 'r1-4', text: '自備牙刷牙膏（L7 弘大飯店不提供一次性盥洗備品）', done: false }
+                    ],
+                    items: [
+                        {
+                            id: 'i1-1',
+                            time: '18:45',
+                            category: '交通',
+                            title: '抵達仁川機場 T1 (長榮 BR160)',
+                            naverQuery: '인천국제공항 제1여객터미널',
+                            note: '15:15 桃園 T2 起飛，18:45 抵達首爾仁川 T1，辦理入境通關與提領行李。'
+                        },
+                        {
+                            id: 'i1-2',
+                            time: '19:45',
+                            category: '交通',
+                            title: '搭乘 AREX 機場快線普通列車（藍色閘口）',
+                            naverQuery: '인천공항1터미널역 공항철도',
+                            note: '認明「藍色閘口」一般列車，直達弘大入口站約 50 分鐘，免轉車搬運行李超輕鬆。'
+                        },
+                        {
+                            id: 'i1-3',
+                            time: '20:55',
+                            category: '交通',
+                            title: '樂天 L7 弘大飯店 Check-in',
+                            naverQuery: 'L7 홍대',
+                            note: '弘大入口站 1 號出口搭乘手扶梯上來步行 2 分鐘即達。入住 12/05–12/07 前兩晚。'
+                        },
+                        {
+                            id: 'i1-4',
+                            time: '21:15',
+                            category: '購物',
+                            title: '大廳初次換錢（WOWPASS 機台）',
+                            naverQuery: 'L7 홍대',
+                            note: '直接在 L7 大廳機台插入新台幣千元鈔兌換約 NT$3,000~5,000 韓元現鈔，並辦理大人 WOWPASS 實體卡。'
+                        },
+                        {
+                            id: 'i1-5',
+                            time: '21:25',
+                            category: '美食',
+                            title: '弘大宵夜二選一：A.百年百歲蔘雞湯 / B.橋村炸雞',
+                            primaryLabel: 'A. 百年百歲蔘雞湯',
+                            naverQuery: '백년토종삼계탕 홍대본점',
+                            altTitle: 'B. 橋村炸雞 弘大店',
+                            altNaverQuery: '교촌치킨 홍대점',
+                            note: '【方案A】百年百歲蔘雞湯弘大總店（營業至22:00，乳白雞湯不辣暖胃）；【方案B】橋村炸雞弘大店（奈比飯店對面，必點蜂蜜系列 Honey Combo 不辣，可外帶回飯店）。'
+                        },
+                        {
+                            id: 'i1-6',
+                            time: '22:30',
+                            category: '購物',
+                            title: '樓下超商 & Olive Young 補貨',
+                            naverQuery: '올리브영 홍대타운',
+                            note: '購買女兒 T-money 兒童卡並出示護照登錄生日享半價！順便買保濕備品、護唇膏與香蕉牛奶（滿 ₩15,000 護照現場退稅）。'
+                        }
+                    ]
+                },
+                {
+                    id: 'day2',
+                    label: 'Day 2',
+                    date: '12/6 (日)',
+                    theme: '動漫拍貼 ➔ 汝矣島現代百貨 ➔ 石頭烤肉',
+                    weather: {
+                        icon: 'sun',
+                        condition: '晴朗乾冷',
+                        temp: '-1°C ~ 6°C',
+                        feelsLike: '日出 07:32 / 日落 17:14｜白天陽光和煦',
+                        tip: '白天在 AK PLAZA 與現代百貨室內吹暖氣，採洋蔥式穿法（內搭薄長袖＋保暖羽絨外套）方便穿脫。'
+                    },
+                    reminders: [
+                        { id: 'r2-1', text: '隨身攜帶護照實體本（現代百貨與弘大購物滿 ₩15,000 現場退稅）', done: false },
+                        { id: 'r2-2', text: '汝矣島現代百貨 B2 潮牌區：Mardi Mercredi、Matin Kim、Tamburins', done: false }
+                    ],
+                    items: [
+                        {
+                            id: 'i2-1',
+                            time: '09:30',
+                            category: '購物',
+                            title: 'AK PLAZA 弘大＆人生四格拍貼',
+                            naverQuery: 'AK플라자 홍대',
+                            note: '弘大地鐵共構百貨！逛最新動漫周邊、扭蛋盲盒與文創小物，帶女兒戴可愛動物頭套拍韓式「人生四格」紀念。'
+                        },
+                        {
+                            id: 'i2-2',
+                            time: '12:00',
+                            category: '美食',
+                            title: '弘大午餐二選一：A.豚壽百 / B.豬腳小姐',
+                            primaryLabel: 'A. 豚壽百 弘大直營店',
+                            naverQuery: '돈수백 홍대직영점',
+                            altTitle: 'B. 豬腳小姐 弘大總店',
+                            altNaverQuery: '미쓰족발 홍대본점',
+                            note: '【方案A】豚壽百 24H 乳白豚骨湯飯（完全不辣、暖胃又快）；【方案B】豬腳小姐 Myth Jokbal（12:30開門，招牌蒜香豬腳附清爽沙拉與熱湯刀削麵）。'
+                        },
+                        {
+                            id: 'i2-3',
+                            time: '13:30',
+                            category: '購物',
+                            title: '汝矣島現代百貨 (The Hyundai Seoul)',
+                            naverQuery: '더현대 서울',
+                            note: 'B2 媽媽血拼戰區（Mardi Mercredi、Matin Kim、Tamburins）；5F 爸爸與女兒在絕美室內溫室花園瀑布咖啡廳喝熱可可休息。'
+                        },
+                        {
+                            id: 'i2-4',
+                            time: '18:00',
+                            category: '美食',
+                            title: '小豬存錢筒石頭烤肉 ＆ 弘大漫步',
+                            naverQuery: '돼지저금통',
+                            note: '厚切豬五花在天然圓石上炙烤出誘人肉汁，餐後悠閒漫步弘大特色小街與街頭藝人表演。'
+                        }
+                    ]
+                },
+                {
+                    id: 'day3',
+                    label: 'Day 3',
+                    date: '12/7 (一)',
+                    theme: '換飯店明洞 ➔ 景福宮韓服 ➔ 塗鴉秀 ➔ 廣藏市場',
+                    weather: {
+                        icon: 'cloud-sun',
+                        condition: '多雲時晴',
+                        temp: '-3°C ~ 4°C',
+                        feelsLike: '日出 07:33 / 日落 17:14｜早晨氣溫較低',
+                        tip: '上午景福宮戶外拍韓服，建議韓服內加穿白色/膚色發熱衣與保暖褲襪，並貼好暖暖包。'
+                    },
+                    reminders: [
+                        { id: 'r3-1', text: '09:30 L7 弘大退房，檢查隨身物品與充電器', done: false },
+                        { id: 'r3-2', text: '景福宮週一正常開放（週二才休館），穿韓服可享免門票入場', done: false },
+                        { id: 'r3-3', text: '帶台幣/美金大鈔到明洞大使館或一品香換錢所換齊購物預算', done: false }
+                    ],
+                    items: [
+                        {
+                            id: 'i3-1',
+                            time: '09:30',
+                            category: '交通',
+                            title: 'L7 弘大退房 ➔ 計程車直達明洞九樹 2 號店',
+                            naverQuery: '나인트리 프리미어 호텔 명동 2',
+                            note: '飯店門口直接叫計程車直達「九樹帕那斯首爾明洞 2 號店」寄放大件行李，車程約 15~20 分鐘省去地鐵搬運。'
+                        },
+                        {
+                            id: 'i3-2',
+                            time: '10:30',
+                            category: '購物',
+                            title: '明洞主力換匯二選一：A.大使館前 / B.一品香換錢所',
+                            primaryLabel: 'A. 大使館前換錢所',
+                            naverQuery: '대사관앞환전소',
+                            altTitle: 'B. 一品香換錢所',
+                            altNaverQuery: '일품향환전소',
+                            note: '匯率全首爾公認最佳！一次換齊後續購物、市場小吃與伴手禮的大額韓元預算。'
+                        },
+                        {
+                            id: 'i3-3',
+                            time: '11:00',
+                            category: '文化體驗',
+                            title: '景福宮母女仙氣韓服體驗',
+                            naverQuery: '경복궁',
+                            note: '週一正常開放！全家穿韓服免門票入場，選擇韓系編髮＋蕾絲澎澎裙＋保暖毛背心，在勤政殿與香遠亭拍絕美全家福。'
+                        },
+                        {
+                            id: 'i3-4',
+                            time: '13:30',
+                            category: '美食',
+                            title: '三清洞摩西年糕鍋 (먹쉬돈나)',
+                            naverQuery: '먹쉬돈나 삼청동본점',
+                            note: '甜辣軟糯、起司牽絲的招牌年糕鍋，搭配炒飯收尾超級滿足！'
+                        },
+                        {
+                            id: 'i3-5',
+                            time: '15:00',
+                            category: '交通',
+                            title: '九樹明洞 2 號店 Check-in＆選枕頭',
+                            naverQuery: '나인트리 프리미어 호텔 명동 2',
+                            note: '辦理入住（12/07–12/09 後兩晚），帶女兒至 3 樓挑選 9 種專屬自選枕頭，回客房舒展休息充電。'
+                        },
+                        {
+                            id: 'i3-6',
+                            time: '17:00',
+                            category: '文化體驗',
+                            title: '首爾塗鴉秀 (The Painters)',
+                            naverQuery: '페인터즈 서울',
+                            note: '結合現場繪畫、魔術、肢體喜劇與動感街舞，完全無語言隔閡，超適合 9 歲女兒同樂！'
+                        },
+                        {
+                            id: 'i3-7',
+                            time: '18:45',
+                            category: '美食',
+                            title: '廣藏市場傳統美食晚餐',
+                            naverQuery: '광장시장',
+                            note: '搭計程車約 5~7 分鐘即達。必吃順熙家綠豆煎餅、母女麻藥紫菜飯捲、現炸糯米麻花捲與大麥拌飯。'
+                        }
+                    ]
+                },
+                {
+                    id: 'day4',
+                    label: 'Day 4',
+                    date: '12/8 (二)',
+                    theme: '樂天世界全室內樂園 ➔ Seoul Sky ➔ 明洞大創',
+                    weather: {
+                        icon: 'sun',
+                        condition: '晴朗乾冷',
+                        temp: '-2°C ~ 5°C',
+                        feelsLike: '日出 07:34 / 日落 17:14｜全天室內溫暖路線',
+                        tip: '樂天世界與 Seoul Sky 皆為室內恆溫，晚上逛明洞夜市小吃再穿緊羽絨外套與毛帽即可。'
+                    },
+                    reminders: [
+                        { id: 'r4-1', text: '備妥樂天世界＆Seoul Sky 電子門票憑證 QR Code', done: false },
+                        { id: 'r4-2', text: '明洞大創 12 層樓建議搭電梯直達 12F 再一層層往下逛最省腿力', done: false }
+                    ],
+                    items: [
+                        {
+                            id: 'i4-1',
+                            time: '09:30',
+                            category: '親子樂園',
+                            title: '樂天世界主題樂園 (Lotte World)',
+                            naverQuery: '롯데월드 어드벤처',
+                            note: '全室內暖氣探險世界不受 12 月冷風影響！旋轉木馬、熱氣球飛行、室內雲霄飛車與夢幻城堡打卡一整天。'
+                        },
+                        {
+                            id: 'i4-2',
+                            time: '16:45',
+                            category: '親子樂園',
+                            title: '樂天世界塔 Seoul Sky 觀景台',
+                            naverQuery: '서울스카이',
+                            note: '挑戰 118 樓高空透明玻璃地板，360 度俯瞰首爾夕陽餘暉與漢江璀璨百萬夜景。'
+                        },
+                        {
+                            id: 'i4-3',
+                            time: '19:00',
+                            category: '購物',
+                            title: '明洞夜市小吃＆12層樓 Daiso 大創旗艦店',
+                            naverQuery: '다이소 명동역점',
+                            note: '品嚐明洞街頭烤起司、草莓大福、熱呼呼雞蛋糕，接著逛整整 12 層樓的大創旗艦店採買文具與可愛生活小物！'
+                        }
+                    ]
+                },
+                {
+                    id: 'day5',
+                    label: 'Day 5',
+                    date: '12/9 (三)',
+                    theme: 'Olive Young掃貨 ➔ 明洞餃子 ➔ 樂天超市 ➔ 金浦返台',
+                    weather: {
+                        icon: 'cloud-sun',
+                        condition: '晴時多雲',
+                        temp: '-1°C ~ 6°C',
+                        feelsLike: '日出 07:35 / 日落 17:14｜注意返程時間控管',
+                        tip: '採買戰利品打包裝箱時，記得將暖暖包與行動電源取出放入隨身背包，切勿封進託運行李箱！'
+                    },
+                    reminders: [
+                        { id: 'r5-1', text: '09:30 退房寄放 2~3 個大行李箱於九樹大廳 Luggage Storage', done: false },
+                        { id: 'r5-2', text: 'Olive Young 與樂天超市結帳時出示護照辦理現場即時退稅', done: false },
+                        { id: 'r5-3', text: '15:30 回九樹大廳免費行李秤重，16:30 準時叫車往金浦機場 (20:15 BR155)', done: false }
+                    ],
+                    items: [
+                        {
+                            id: 'i5-1',
+                            time: '09:30',
+                            category: '交通',
+                            title: '九樹飯店退房＆寄放行李',
+                            naverQuery: '나인트리 프리미어 호텔 명동 2',
+                            note: '辦理退房手續，將 2~3 個大行李箱寄放於大廳行李區（Luggage Storage），輕鬆空手去採買。'
+                        },
+                        {
+                            id: 'i5-2',
+                            time: '10:30',
+                            category: '購物',
+                            title: 'Olive Young 明洞旗艦店最後掃貨',
+                            naverQuery: '올리브영 명동타운',
+                            note: '全首爾最大旗艦店，把清單上的爆款面膜、精華液與美妝保養品一次掃齊，出示護照現場退稅。'
+                        },
+                        {
+                            id: 'i5-3',
+                            time: '11:20',
+                            category: '美食',
+                            title: '明洞午餐二選一：A.明洞餃子 / B.神仙雪濃湯',
+                            primaryLabel: 'A. 明洞餃子 總店',
+                            naverQuery: '명동교자 본점',
+                            altTitle: 'B. 神仙雪濃湯 明洞店',
+                            altNaverQuery: '신선설농탕 명동점',
+                            note: '【方案A】明洞餃子（10:30開門，11:20提早抵達避開排隊，招牌刀削麵與蒸餃不辣）；【方案B】神仙雪濃湯（24H營業，濃郁乳白牛骨湯不辣暖胃，最適合女兒）。'
+                        },
+                        {
+                            id: 'i5-4',
+                            time: '12:30',
+                            category: '購物',
+                            title: '首爾站樂天超市 (Lotte Mart) 狂掃伴手禮',
+                            naverQuery: '롯데마트 제타플렉스 서울역점',
+                            note: '冬季香甜大草莓、海苔、泡麵、零食一次補齊，滿額現場退稅，還可直接免費裝箱封膠帶當作託運行李！'
+                        },
+                        {
+                            id: 'i5-5',
+                            time: '15:30',
+                            category: '交通',
+                            title: '返回九樹大廳整理裝箱＆免費行李秤重',
+                            naverQuery: '나인트리 프리미어 호텔 명동 2',
+                            note: '搭短程計程車回飯店大廳休息區整理戰利品，使用大廳免費行李秤測量重量確保不超重。'
+                        },
+                        {
+                            id: 'i5-6',
+                            time: '16:30',
+                            category: '交通',
+                            title: '叫車直奔金浦國際機場（20:15 BR155 返台）',
+                            naverQuery: '김포국제공항 국제선청사',
+                            note: '使用 Uber 或 k.ride 叫車前往金浦機場（車程約 40~50 分鐘），預計 17:30~18:00 抵達辦理託運，20:15 搭乘長榮 BR155 於 22:00 抵達台北松山。'
+                        }
+                    ]
+                }
+            ],
+            expenses: [
+                { id: 'e1', day: 'Day 1', category: '交通移動', title: 'AREX 機場快線普通車票 (2大1小)', currency: 'KRW', amount: 11500, payment: 'T-money' },
+                { id: 'e2', day: 'Day 1', category: '餐飲美食', title: '橋村炸雞 弘大店 (Honey Combo)', currency: 'KRW', amount: 26000, payment: 'WOWPASS' },
+                { id: 'e3', day: 'Day 3', category: '文化體驗', title: '景福宮母女仙氣韓服租借體驗', currency: 'KRW', amount: 75000, payment: '韓元現金' },
+                { id: 'e4', day: 'Day 4', category: '親子樂園/門票', title: '樂天世界＆Seoul Sky 套票 (3人)', currency: 'TWD', amount: 3450, payment: '信用卡' }
+            ]
+        };
+
+        // ==================== 狀態管理與 localStorage ====================
+        const STORAGE_KEY = 'seoul_family_trip_2026_doc_v4';
+        let appData = loadData();
+        let currentTab = 'day1'; // 'day1' ~ 'day5' 或 'expenses'
+        let liveWeatherState = {
+            status: 'loading', // 'loading' | 'success' | 'error'
+            currentTemp: null,
+            currentCode: null,
+            updatedAt: '',
+            dailyMap: {} // '2026-12-05' -> { max, min, code, precipProb }
+        };
+
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (!parsed.budgetTwd) parsed.budgetTwd = 60000;
+                    return parsed;
+                }
+            } catch (e) {
+                console.error('讀取本機儲存失敗:', e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                console.error('儲存至本機失敗:', e);
+            }
+        }
+
+        // ==================== 串接 Open-Meteo 氣象 API (首爾即時氣溫與預報) ====================
+        function mapWmoCodeToUi(code) {
+            if (code === 0) return { icon: 'sun', label: '晴朗無雲' };
+            if (code === 1 || code === 2) return { icon: 'cloud-sun', label: '晴時多雲' };
+            if (code === 3 || code === 45 || code === 48) return { icon: 'cloud', label: '多雲陰天' };
+            if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { icon: 'snowflake', label: '低溫降雪' };
+            return { icon: 'cloud-rain', label: '有雨 / 陣雨' };
+        }
+
+        async function fetchSeoulLiveWeather(manual = false) {
+            liveWeatherState.status = 'loading';
+            if (currentTab !== 'expenses') renderDayView(currentTab);
+
+            try {
+                // 首爾座標 (37.5665, 126.9780)，串接 Open-Meteo 公開氣象 API
+                const url = 'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7';
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('氣象 API 回應異常');
+                const data = await res.json();
+
+                const dailyMap = {};
+                if (data.daily && Array.isArray(data.daily.time)) {
+                    data.daily.time.forEach((dateStr, idx) => {
+                        dailyMap[dateStr] = {
+                            max: Math.round(data.daily.temperature_2m_max[idx]),
+                            min: Math.round(data.daily.temperature_2m_min[idx]),
+                            code: data.daily.weather_code[idx],
+                            precipProb: data.daily.precipitation_probability_max ? data.daily.precipitation_probability_max[idx] : 0
+                        };
+                    });
+                }
+
+                const now = new Date();
+                const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                liveWeatherState = {
+                    status: 'success',
+                    currentTemp: data.current ? Math.round(data.current.temperature_2m * 10) / 10 : null,
+                    currentCode: data.current ? data.current.weather_code : 0,
+                    updatedAt: timeStr,
+                    dailyMap: dailyMap
+                };
+
+                if (manual) showToast('已同步首爾 Open-Meteo 最新氣象資料');
+            } catch (err) {
+                console.warn('無法取得即時氣象，切換為離線備援預報:', err);
+                liveWeatherState.status = 'error';
+                if (manual) showToast('目前無法連線氣象站，顯示預設預報');
+            }
+
+            if (currentTab !== 'expenses') {
+                renderDayView(currentTab);
+                lucide.createIcons();
+            }
+        }
+
+        // ==================== 初始化與渲染控制 ====================
+        function initApp() {
+            document.getElementById('exchangeRateInput').value = appData.exchangeRate;
+            const budgetInput = document.getElementById('budgetTwdInput');
+            if (budgetInput) budgetInput.value = appData.budgetTwd || 60000;
+            renderTabs();
+            renderCurrentView();
+            fetchSeoulLiveWeather(false);
+            lucide.createIcons();
+        }
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            renderTabs();
+            renderCurrentView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderTabs() {
+            const nav = document.getElementById('dayTabs');
+            let html = '';
+
+            appData.days.forEach(day => {
+                const isActive = currentTab === day.id;
+                html += `
+                    <button onclick="switchTab('${day.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-left transition ${isActive ? 'bg-coral-500 text-white shadow-sm' : 'bg-white/10 text-slate-300 hover:bg-white/15'}">
+                        <div class="text-xs font-bold leading-tight">${day.label}</div>
+                        <div class="text-[11px] ${isActive ? 'text-white/90' : 'text-slate-400'}">${day.date}</div>
+                    </button>
+                `;
+            });
+
+            const isExpActive = currentTab === 'expenses';
+            html += `
+                <button onclick="switchTab('expenses')" class="shrink-0 px-3.5 py-2 rounded-xl text-left transition flex items-center gap-1.5 ${isExpActive ? 'bg-coral-500 text-white shadow-sm' : 'bg-white/10 text-slate-300 hover:bg-white/15'}">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                    <div>
+                        <div class="text-xs font-bold leading-tight">記帳總覽</div>
+                        <div class="text-[11px] ${isExpActive ? 'text-white/90' : 'text-slate-400'}">KRW / TWD</div>
+                    </div>
+                </button>
+            `;
+
+            nav.innerHTML = html;
+
+            // 更新底部導覽列狀態
+            const btnItin = document.getElementById('navBtnItinerary');
+            const btnExp = document.getElementById('navBtnExpenses');
+            if (currentTab === 'expenses') {
+                btnItin.className = 'flex flex-col items-center gap-0.5 py-1 px-4 text-slate-500 font-medium text-xs';
+                btnExp.className = 'flex flex-col items-center gap-0.5 py-1 px-4 text-coral-600 font-bold text-xs';
+            } else {
+                btnItin.className = 'flex flex-col items-center gap-0.5 py-1 px-4 text-coral-600 font-bold text-xs';
+                btnExp.className = 'flex flex-col items-center gap-0.5 py-1 px-4 text-slate-500 font-medium text-xs';
+            }
+
+            lucide.createIcons();
+        }
+
+        function renderCurrentView() {
+            const itinView = document.getElementById('itineraryView');
+            const expView = document.getElementById('expensesView');
+
+            if (currentTab === 'expenses') {
+                itinView.classList.add('hidden');
+                expView.classList.remove('hidden');
+                renderExpenses();
+            } else {
+                expView.classList.add('hidden');
+                itinView.classList.remove('hidden');
+                renderDayView(currentTab);
+            }
+            lucide.createIcons();
+        }
+
+        // ==================== 渲染每日天氣、提醒與行程 ====================
+        function renderDayView(dayId) {
+            const day = appData.days.find(d => d.id === dayId);
+            if (!day) return;
+
+            // 對應行程日期 (2026-12-05 ~ 2026-12-09) 與即時氣象資料
+            const dateIsoMap = {
+                'day1': '2026-12-05',
+                'day2': '2026-12-06',
+                'day3': '2026-12-07',
+                'day4': '2026-12-08',
+                'day5': '2026-12-09'
+            };
+            const targetIso = dateIsoMap[day.id];
+            const forecastForDay = liveWeatherState.dailyMap ? liveWeatherState.dailyMap[targetIso] : null;
+            const liveCurrentUi = liveWeatherState.currentCode !== null ? mapWmoCodeToUi(liveWeatherState.currentCode) : null;
+
+            let displayIcon = day.weather.icon;
+            let displayTemp = day.weather.temp;
+            let displayCond = day.weather.condition;
+            let sourceBadge = '';
+
+            if (liveWeatherState.status === 'loading') {
+                sourceBadge = `<span class="text-[10px] font-medium text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full animate-pulse">連線首爾氣象站中...</span>`;
+            } else if (liveWeatherState.status === 'success') {
+                if (forecastForDay) {
+                    const fUi = mapWmoCodeToUi(forecastForDay.code);
+                    displayIcon = fUi.icon;
+                    displayCond = `${fUi.label} (降雨機率 ${forecastForDay.precipProb}%)`;
+                    displayTemp = `${forecastForDay.min}°C ~ ${forecastForDay.max}°C`;
+                }
+                const liveNowText = liveWeatherState.currentTemp !== null
+                    ? `首爾即時 ${liveWeatherState.currentTemp}°C ${liveCurrentUi ? liveCurrentUi.label : ''}`
+                    : 'Open-Meteo 即時氣象';
+                sourceBadge = `<span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full">🌐 ${liveNowText} (${liveWeatherState.updatedAt}更新)</span>`;
+            } else {
+                sourceBadge = `<span class="text-[10px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">離線氣候預估</span>`;
+            }
+
+            // 1. 渲染天氣卡片
+            const weatherCard = document.getElementById('weatherCard');
+            weatherCard.innerHTML = `
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 border border-sky-100">
+                            <i data-lucide="${displayIcon}" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-xs font-bold text-sky-700 bg-sky-100/80 px-2 py-0.5 rounded-md">首爾天氣預報</span>
+                                <span class="text-xs text-slate-500">${day.date}</span>
+                                ${sourceBadge}
+                            </div>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span class="text-lg font-bold text-navy-900">${displayTemp}</span>
+                                <span class="text-xs font-medium text-slate-600">${displayCond}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${day.weather.feelsLike}</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
+                        <button onclick="fetchSeoulLiveWeather(true)" class="text-xs text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition" title="重新抓取首爾氣象站資料">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 ${liveWeatherState.status === 'loading' ? 'animate-spin' : ''}"></i> 同步
+                        </button>
+                        <button onclick="openWeatherModal()" class="text-xs text-slate-500 hover:text-navy-900 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1 transition">
+                            <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> 微調
+                        </button>
+                    </div>
+                </div>
+                <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-600">
+                    <i data-lucide="shirt" class="w-4 h-4 text-coral-500 shrink-0 mt-0.5"></i>
+                    <span>${day.weather.tip}</span>
+                </div>
+            `;
+
+            // 2. 渲染每日提醒清單
+            const reminderList = document.getElementById('reminderList');
+            if (day.reminders.length === 0) {
+                reminderList.innerHTML = `<li class="text-xs text-amber-700/70 py-1">目前無提醒事項，點擊右上方新增。</li>`;
+            } else {
+                reminderList.innerHTML = day.reminders.map(rem => `
+                    <li class="flex items-start justify-between gap-2 bg-white/80 px-3 py-2 rounded-xl border border-amber-200/50">
+                        <label class="flex items-start gap-2.5 cursor-pointer flex-1 select-none">
+                            <input type="checkbox" ${rem.done ? 'checked' : ''} onchange="toggleReminder('${rem.id}')" class="mt-0.5 w-4 h-4 rounded text-amber-600 focus:ring-amber-500 border-amber-300">
+                            <span class="text-xs sm:text-sm ${rem.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${rem.text}</span>
+                        </label>
+                        <button onclick="deleteReminder('${rem.id}')" class="text-slate-400 hover:text-rose-500 p-0.5" title="刪除提醒">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </li>
+                `).join('');
+            }
+
+            // 3. 更新標題與當日花費小計
+            document.getElementById('dayTitle').textContent = `${day.label}｜${day.theme}`;
+            const dayTotalTwd = calculateDayTotalTwd(day.label);
+            document.getElementById('dayExpenseBadge').textContent = `今日花費: NT$ ${Math.round(dayTotalTwd).toLocaleString()}`;
+
+            // 4. 渲染時間軸行程卡片
+            const timelineList = document.getElementById('timelineList');
+            if (day.items.length === 0) {
+                timelineList.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-slate-300">
+                        <p class="text-sm text-slate-500">這天還沒有安排行程喔！</p>
+                        <button onclick="openItemModal()" class="mt-3 bg-coral-500 text-white text-xs font-semibold px-4 py-2 rounded-xl">立即新增第一個景點</button>
+                    </div>
+                `;
+            } else {
+                timelineList.innerHTML = day.items.map((item, index) => {
+                    const catStyle = getCategoryBadgeStyle(item.category);
+                    const naverUrl = `https://map.naver.com/p/search/${encodeURIComponent(item.naverQuery || item.title)}`;
+                    const hasAlt = Boolean(item.altNaverQuery && item.altNaverQuery.trim());
+                    const altNaverUrl = hasAlt ? `https://map.naver.com/p/search/${encodeURIComponent(item.altNaverQuery)}` : '';
+                    const primaryTag = item.primaryLabel ? `<span class="text-[11px] font-bold text-coral-600 mr-1">${item.primaryLabel}</span>` : '';
+                    const altTag = item.altTitle ? `<span class="text-[11px] font-bold text-indigo-600 mr-1">${item.altTitle}</span>` : '<span class="text-[11px] font-bold text-indigo-600 mr-1">方案 B</span>';
+
+                    return `
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 card-hover relative">
+                            <!-- 頂部：時間、分類標籤、排序與操作按鈕 -->
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="inline-flex items-center gap-1 text-xs font-bold text-navy-900 bg-slate-100 px-2.5 py-1 rounded-lg">
+                                        <i data-lucide="clock" class="w-3.5 h-3.5 text-coral-500"></i>
+                                        ${item.time}
+                                    </span>
+                                    <span class="text-xs font-semibold px-2.5 py-1 rounded-lg ${catStyle}">
+                                        ${item.category}
+                                    </span>
+                                    ${hasAlt ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">二選一雙導航</span>` : ''}
+                                </div>
+
+                                <!-- 微調順序與編輯刪除 -->
+                                <div class="flex items-center gap-1">
+                                    <button onclick="moveItem(${index}, -1)" ${index === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-400 hover:text-navy-900 hover:bg-slate-100 disabled:opacity-30" title="上移">
+                                        <i data-lucide="chevron-up" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="moveItem(${index}, 1)" ${index === day.items.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-400 hover:text-navy-900 hover:bg-slate-100 disabled:opacity-30" title="下移">
+                                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="openItemModal('${item.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-coral-600 hover:bg-coral-50" title="編輯行程">
+                                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                                    </button>
+                                    <button onclick="deleteItem('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="刪除行程">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- 中段：景點標題與備註 -->
+                            <h3 class="font-bold text-base sm:text-lg text-navy-900 leading-snug">${item.title}</h3>
+                            ${item.note ? `<p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${item.note}</p>` : ''}
+
+                            <!-- 底部：Naver Map 專屬導航按鈕與複製韓文關鍵字 (支援單一地點或二選一雙地點) -->
+                            <div class="mt-3.5 pt-3 border-t border-slate-100 space-y-2.5">
+                                <!-- 主要 / 方案 A -->
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex items-center gap-1.5 text-xs text-slate-500 bg-slate-50 px-2.5 py-1.5 rounded-lg max-w-full">
+                                        ${primaryTag}
+                                        <span class="truncate font-medium text-slate-700">${item.naverQuery}</span>
+                                        <button onclick="copyText('${item.naverQuery.replace(/'/g, "\\'")}', '${(item.primaryLabel || '韓文關鍵字').replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-navy-900 shrink-0 ml-1" title="複製韓文關鍵字">
+                                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+
+                                    <a href="${naverUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-naver-500 hover:bg-naver-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
+                                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                                        <span>${hasAlt ? '方案A Naver Map' : 'Naver Map 導航'}</span>
+                                        <i data-lucide="external-link" class="w-3 h-3 opacity-80"></i>
+                                    </a>
+                                </div>
+
+                                <!-- 方案 B (若為二選一地點則顯示第二組複製與導航按鈕) -->
+                                ${hasAlt ? `
+                                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dashed border-slate-200/80">
+                                    <div class="flex items-center gap-1.5 text-xs text-slate-500 bg-indigo-50/60 px-2.5 py-1.5 rounded-lg max-w-full">
+                                        ${altTag}
+                                        <span class="truncate font-medium text-slate-700">${item.altNaverQuery}</span>
+                                        <button onclick="copyText('${item.altNaverQuery.replace(/'/g, "\\'")}', '${(item.altTitle || '方案 B 韓文關鍵字').replace(/'/g, "\\'")}')" class="text-indigo-400 hover:text-indigo-800 shrink-0 ml-1" title="複製方案 B 韓文關鍵字">
+                                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                        </button>
+                                    </div>
+
+                                    <a href="${altNaverUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 bg-naver-500 hover:bg-naver-600 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
+                                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                                        <span>方案B Naver Map</span>
+                                        <i data-lucide="external-link" class="w-3 h-3 opacity-80"></i>
+                                    </a>
+                                </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function getCategoryBadgeStyle(category) {
+            const map = {
+                '購物': 'bg-pink-50 text-pink-700',
+                '親子樂園': 'bg-amber-50 text-amber-700',
+                '美食': 'bg-orange-50 text-orange-700',
+                '文化體驗': 'bg-indigo-50 text-indigo-700',
+                '交通': 'bg-emerald-50 text-emerald-700'
+            };
+            return map[category] || 'bg-slate-100 text-slate-700';
+        }
+
+        // ==================== 行程修改、微調、排序與提醒操作 ====================
+        function openItemModal(itemId = null) {
+            const day = appData.days.find(d => d.id === currentTab);
+            if (!day) return;
+
+            const modal = document.getElementById('itemModal');
+            const titleEl = document.getElementById('itemModalTitle');
+            const editIdEl = document.getElementById('editItemId');
+
+            if (itemId) {
+                const item = day.items.find(i => i.id === itemId);
+                if (!item) return;
+                titleEl.textContent = `編輯行程 (${day.label})`;
+                editIdEl.value = item.id;
+                document.getElementById('itemTime').value = item.time;
+                document.getElementById('itemCategory').value = item.category;
+                document.getElementById('itemTitle').value = item.title;
+                document.getElementById('itemNaverQuery').value = item.naverQuery;
+                document.getElementById('itemAltTitle').value = item.altTitle || '';
+                document.getElementById('itemAltNaverQuery').value = item.altNaverQuery || '';
+                document.getElementById('itemNote').value = item.note || '';
+            } else {
+                titleEl.textContent = `新增景點 / 購物點至 ${day.label}`;
+                editIdEl.value = '';
+                document.getElementById('itemTime').value = '15:00';
+                document.getElementById('itemCategory').value = '購物';
+                document.getElementById('itemTitle').value = '';
+                document.getElementById('itemNaverQuery').value = '';
+                document.getElementById('itemAltTitle').value = '';
+                document.getElementById('itemAltNaverQuery').value = '';
+                document.getElementById('itemNote').value = '';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeItemModal() {
+            document.getElementById('itemModal').classList.add('hidden');
+        }
+
+        function saveItineraryItem(e) {
+            e.preventDefault();
+            const day = appData.days.find(d => d.id === currentTab);
+            if (!day) return;
+
+            const editId = document.getElementById('editItemId').value;
+            const existingItem = editId ? day.items.find(i => i.id === editId) : null;
+            const altTitleVal = document.getElementById('itemAltTitle').value.trim();
+            const altQueryVal = document.getElementById('itemAltNaverQuery').value.trim();
+
+            const newItemData = {
+                id: editId || 'item-' + Date.now(),
+                time: document.getElementById('itemTime').value.trim(),
+                category: document.getElementById('itemCategory').value,
+                title: document.getElementById('itemTitle').value.trim(),
+                primaryLabel: existingItem && existingItem.primaryLabel ? existingItem.primaryLabel : (altQueryVal ? '方案 A' : ''),
+                naverQuery: document.getElementById('itemNaverQuery').value.trim(),
+                altTitle: altTitleVal,
+                altNaverQuery: altQueryVal,
+                note: document.getElementById('itemNote').value.trim()
+            };
+
+            if (editId) {
+                const idx = day.items.findIndex(i => i.id === editId);
+                if (idx !== -1) day.items[idx] = newItemData;
+                showToast('行程已更新');
+            } else {
+                day.items.push(newItemData);
+                showToast('已新增行程景點');
+            }
+
+            saveData();
+            closeItemModal();
+            renderDayView(currentTab);
+            lucide.createIcons();
+        }
+
+        function deleteItem(itemId) {
+            const day = appData.days.find(d => d.id === currentTab);
+            if (!day) return;
+            day.items = day.items.filter(i => i.id !== itemId);
+            saveData();
+            renderDayView(currentTab);
+            lucide.createIcons();
+            showToast('已刪除該行程');
+        }
+
+        function moveItem(index, direction) {
+            const day = appData.days.find(d => d.id === currentTab);
+            if (!day) return;
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= day.items.length) return;
+
+            const temp = day.items[index];
+            day.items[index] = day.items[targetIndex];
+            day.items[targetIndex] = temp;
+
+            saveData();
+            renderDayView(currentTab);
+            lucide.createIcons();
+            showToast('已調整行程順序');
+        }
+
+        // 天氣微調
+        function openWeatherModal() {
+            const day = appData.days.find(d => d.id === currentTab);
+            if (!day) return;
+            document.getElementById('weatherIconInput').value = day.weather.icon;
+            document.getElementById('weatherTempInput').value = day.weather.temp;
+            document.getElementById('weatherTipInput').value = day.weather.tip;
+            document.getElementById('weatherModal').classList.remove('hidden');
+        }
+
+        function closeWeatherModal() {
+            document.getElementById('weatherModal').classList.add('hidden');
+        }
+
+        function saveWeatherEdit(e) {
+            e.preventDefault();
+            const day = appData.days.find(d => d.id === currentTab);
+            if (!day) return;
+            const iconVal = document.getElementById('weatherIconInput').value;
+            const condMap = {
+                'sun': '晴朗乾冷',
+                'cloud-sun': '晴時多雲',
+                'cloud': '多雲陰天',
+                'snowflake': '低溫降雪',
+                'cloud-rain': '有雨備案'
+            };
+            day.weather.icon = iconVal;
+            day.weather.condition = condMap[iconVal] || day.weather.condition;
+            day.weather.temp = document.getElementById('weatherTempInput').value.trim();
+            day.weather.tip = document.getElementById('weatherTipInput').value.trim();
+
+            saveData();
+            closeWeatherModal();
+            renderDayView(currentTab);
+            lucide.createIcons();
+            showToast('已更新今日天氣資訊');
+        }
+
+        // 提醒事項操作
+        function toggleReminder(remId) {
+            const day = appData.days.find(d => d.id === currentTab);
+            if (!day) return;
+            const rem = day.reminders.find(r => r.id === remId);
+            if (rem) rem.done = !rem.done;
+            saveData();
+            renderDayView(currentTab);
+            lucide.createIcons();
+        }
+
+        function openAddReminderModal() {
+            document.getElementById('newReminderText').value = '';
+            document.getElementById('reminderModal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('newReminderText').focus(), 100);
+        }
+
+        function closeReminderModal() {
+            document.getElementById('reminderModal').classList.add('hidden');
+        }
+
+        function addReminder(e) {
+            e.preventDefault();
+            const day = appData.days.find(d => d.id === currentTab);
+            if (!day) return;
+            const text = document.getElementById('newReminderText').value.trim();
+            if (!text) return;
+
+            day.reminders.push({
+                id: 'rem-' + Date.now(),
+                text: text,
+                done: false
+            });
+            saveData();
+            closeReminderModal();
+            renderDayView(currentTab);
+            lucide.createIcons();
+            showToast('已新增提醒事項');
+        }
+
+        function deleteReminder(remId) {
+            const day = appData.days.find(d => d.id === currentTab);
+            if (!day) return;
+            day.reminders = day.reminders.filter(r => r.id !== remId);
+            saveData();
+            renderDayView(currentTab);
+            lucide.createIcons();
+            showToast('已移除提醒');
+        }
+
+        // ==================== 旅遊記帳功能 ====================
+        function updateBudgetTwd(val) {
+            const budget = parseFloat(val);
+            if (!isNaN(budget) && budget >= 0) {
+                appData.budgetTwd = budget;
+                saveData();
+                renderExpenses();
+                showToast(`旅遊預算已設定為 NT$ ${budget.toLocaleString()}`);
+            }
+        }
+
+        function updateExchangeRate(val) {
+            const rate = parseFloat(val);
+            if (rate && rate > 0) {
+                appData.exchangeRate = rate;
+                saveData();
+                updateLiveConversion();
+                renderExpenses();
+                showToast(`匯率已更新為 1 TWD = ${rate} KRW`);
+            }
+        }
+
+        function updateLiveConversion() {
+            const currency = document.getElementById('expCurrency').value;
+            const amount = parseFloat(document.getElementById('expAmount').value) || 0;
+            const rate = appData.exchangeRate || 42.5;
+            const hint = document.getElementById('liveConversionHint');
+
+            if (currency === 'KRW') {
+                const twd = Math.round(amount / rate);
+                hint.textContent = `即時換算：約 NT$ ${twd.toLocaleString()}`;
+            } else {
+                const krw = Math.round(amount * rate);
+                hint.textContent = `即時換算：約 ₩ ${krw.toLocaleString()}`;
+            }
+        }
+
+        function handleAddExpense(e) {
+            e.preventDefault();
+            const newExp = {
+                id: 'exp-' + Date.now(),
+                day: document.getElementById('expDay').value,
+                category: document.getElementById('expCategory').value,
+                title: document.getElementById('expTitle').value.trim(),
+                currency: document.getElementById('expCurrency').value,
+                amount: parseFloat(document.getElementById('expAmount').value),
+                payment: document.getElementById('expPayment').value
+            };
+
+            appData.expenses.unshift(newExp);
+            saveData();
+
+            document.getElementById('expTitle').value = '';
+            document.getElementById('expAmount').value = '';
+            updateLiveConversion();
+            renderExpenses();
+            lucide.createIcons();
+            showToast('已新增一筆消費紀錄');
+        }
+
+        function deleteExpense(expId) {
+            appData.expenses = appData.expenses.filter(e => e.id !== expId);
+            saveData();
+            renderExpenses();
+            lucide.createIcons();
+            showToast('已刪除該筆消費');
+        }
+
+        function toTwd(exp) {
+            const rate = appData.exchangeRate || 42.5;
+            return exp.currency === 'TWD' ? exp.amount : exp.amount / rate;
+        }
+
+        function toKrw(exp) {
+            const rate = appData.exchangeRate || 42.5;
+            return exp.currency === 'KRW' ? exp.amount : exp.amount * rate;
+        }
+
+        function calculateDayTotalTwd(dayLabel) {
+            return appData.expenses
+                .filter(e => e.day === dayLabel)
+                .reduce((sum, e) => sum + toTwd(e), 0);
+        }
+
+        function renderExpenses() {
+            const rate = appData.exchangeRate || 42.5;
+            const budgetTwd = appData.budgetTwd || 60000;
+            let totalTwd = 0;
+            let totalKrw = 0;
+            const catTotals = {
+                '餐飲美食': 0,
+                '美妝購物': 0,
+                '潮牌服飾': 0,
+                '親子樂園/門票': 0,
+                '交通移動': 0,
+                '伴手禮/超市': 0,
+                '住宿雜支': 0
+            };
+
+            appData.expenses.forEach(exp => {
+                const twd = toTwd(exp);
+                const krw = toKrw(exp);
+                totalTwd += twd;
+                totalKrw += krw;
+                if (catTotals[exp.category] !== undefined) {
+                    catTotals[exp.category] += twd;
+                } else {
+                    catTotals['住宿雜支'] += twd;
+                }
+            });
+
+            const roundedTotalTwd = Math.round(totalTwd);
+            const remainingTwd = budgetTwd - roundedTotalTwd;
+            document.getElementById('totalTwdDisplay').textContent = `NT$ ${roundedTotalTwd.toLocaleString()}`;
+            document.getElementById('totalKrwDisplay').textContent = `(₩ ${Math.round(totalKrw).toLocaleString()})`;
+
+            const remEl = document.getElementById('remainingBudgetDisplay');
+            if (remEl) {
+                if (remainingTwd >= 0) {
+                    remEl.textContent = `剩餘 NT$ ${remainingTwd.toLocaleString()}`;
+                    remEl.className = 'text-emerald-400 font-semibold';
+                } else {
+                    remEl.textContent = `超支 NT$ ${Math.abs(remainingTwd).toLocaleString()}`;
+                    remEl.className = 'text-rose-400 font-semibold';
+                }
+            }
+
+            // 渲染分類長條圖
+            const catStatsEl = document.getElementById('categoryStats');
+            const catEntries = Object.entries(catTotals).filter(([_, val]) => val > 0).sort((a, b) => b[1] - a[1]);
+
+            if (catEntries.length === 0) {
+                catStatsEl.innerHTML = `<p class="text-xs text-slate-400">尚無消費資料</p>`;
+            } else {
+                catStatsEl.innerHTML = catEntries.map(([cat, val]) => {
+                    const pct = totalTwd > 0 ? Math.round((val / totalTwd) * 100) : 0;
+                    return `
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-200">${cat}</span>
+                                <span class="text-slate-300 font-medium">NT$ ${Math.round(val).toLocaleString()} (${pct}%)</span>
+                            </div>
+                            <div class="w-full bg-white/10 h-2 rounded-full overflow-hidden">
+                                <div class="bg-coral-500 h-full rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 渲染消費明細
+            const filterDay = document.getElementById('filterExpDay').value;
+            const filtered = filterDay === 'ALL' ? appData.expenses : appData.expenses.filter(e => e.day === filterDay);
+            const listEl = document.getElementById('expenseList');
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">此篩選條件下沒有消費紀錄</p>`;
+            } else {
+                listEl.innerHTML = filtered.map(exp => {
+                    const twdVal = Math.round(toTwd(exp));
+                    const primaryAmount = exp.currency === 'KRW'
+                        ? `₩ ${exp.amount.toLocaleString()}`
+                        : `NT$ ${exp.amount.toLocaleString()}`;
+                    const subAmount = exp.currency === 'KRW'
+                        ? `約 NT$ ${twdVal.toLocaleString()}`
+                        : `約 ₩ ${Math.round(exp.amount * rate).toLocaleString()}`;
+
+                    return `
+                        <div class="py-3 flex items-center justify-between gap-3">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">${exp.day}</span>
+                                    <span class="text-[11px] font-medium text-coral-600 bg-coral-50 px-2 py-0.5 rounded-md">${exp.category}</span>
+                                    <span class="text-[11px] text-slate-400 truncate">${exp.payment}</span>
+                                </div>
+                                <p class="font-bold text-sm text-navy-900 mt-1 truncate">${exp.title}</p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <p class="font-bold text-sm text-navy-900">${primaryAmount}</p>
+                                <p class="text-[11px] text-slate-400">${subAmount}</p>
+                            </div>
+                            <button onclick="deleteExpense('${exp.id}')" class="p-1.5 text-slate-300 hover:text-rose-500 transition" title="刪除">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // ==================== 通用工具與 Modal 控制 ====================
+        function toggleFlightModal() {
+            document.getElementById('flightModal').classList.toggle('hidden');
+            lucide.createIcons();
+        }
+
+        function toggleSettingsModal() {
+            document.getElementById('settingsModal').classList.toggle('hidden');
+            lucide.createIcons();
+        }
+
+        function copyText(text, label = '文字') {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`已複製${label}`);
+            } catch (err) {
+                showToast('複製失敗，請手動選取複製');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        // 匯出記帳 CSV
+        function exportExpensesCSV() {
+            const headers = ['日期', '分類', '項目名稱', '原始幣別', '原始金額', '約合台幣(TWD)', '付款方式'];
+            const rows = appData.expenses.map(exp => [
+                exp.day,
+                exp.category,
+                `"${exp.title.replace(/"/g, '""')}"`,
+                exp.currency,
+                exp.amount,
+                Math.round(toTwd(exp)),
+                exp.payment
+            ]);
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `首爾親子行記帳明細_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('已匯出記帳 CSV 表格');
+        }
+
+        // 匯出與匯入備份
+        function exportData() {
+            const dataStr = JSON.stringify(appData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `首爾五天四夜行程備份_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('已匯出 JSON 備份檔');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.days) && Array.isArray(imported.expenses)) {
+                        appData = imported;
+                        saveData();
+                        initApp();
+                        toggleSettingsModal();
+                        showToast('已成功匯入旅伴的行程資料！');
+                    } else {
+                        showToast('檔案格式不正確');
+                    }
+                } catch (err) {
+                    showToast('讀取檔案失敗，請確認為有效的 JSON 檔');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function confirmResetData() {
+            document.getElementById('resetConfirmModal').classList.remove('hidden');
+        }
+
+        function executeResetData() {
+            appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            saveData();
+            document.getElementById('resetConfirmModal').classList.add('hidden');
+            toggleSettingsModal();
+            initApp();
+            showToast('已重置為預設首爾五天四夜行程');
+        }
+
+        // 啟動應用程式
+        window.onload = function() {
+            initApp();
+        };
+    </script>
+</body>
+</html>
