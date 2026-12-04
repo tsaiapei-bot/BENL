@@ -42,7 +42,6 @@
             color: #1E293B;
             -webkit-tap-highlight-color: transparent;
         }
-        /* 隱藏橫向捲軸但保留滑動功能 */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -50,7 +49,6 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-        /* 平滑過渡動畫 */
         .card-hover {
             transition: transform 0.15s ease, box-shadow 0.15s ease;
         }
@@ -285,7 +283,7 @@
     <!-- 底部固定快捷列 (手機版友善操作) -->
     <footer class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-20">
         <div class="max-w-3xl mx-auto px-4 py-2 flex items-center justify-around">
-            <button onclick="switchTab(currentDay)" id="navBtnItinerary" class="flex flex-col items-center gap-0.5 py-1 px-4 text-coral-600 font-bold text-xs">
+            <button onclick="switchTab(currentDay === 'expenses' ? 'day1' : currentDay)" id="navBtnItinerary" class="flex flex-col items-center gap-0.5 py-1 px-4 text-coral-600 font-bold text-xs">
                 <i data-lucide="calendar-days" class="w-5 h-5"></i>
                 <span>每日行程</span>
             </button>
@@ -430,7 +428,7 @@
 
     <!-- 2. 新增 / 編輯行程景點 Modal -->
     <div id="itemModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
+        <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 shadow-xl">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h3 id="itemModalTitle" class="font-bold text-lg text-navy-900">新增行程景點</h3>
                 <button onclick="closeItemModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
@@ -492,6 +490,69 @@
                     <button type="submit" class="px-5 py-2 rounded-xl text-white bg-coral-500 hover:bg-coral-600 font-semibold shadow-sm">儲存行程</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- 3. 微調天氣預報 Modal -->
+    <div id="weatherModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-bold text-lg text-navy-900">更新當日天氣與穿搭建議</h3>
+                <button onclick="closeWeatherModal()" class="p-1.5 text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="saveWeatherEdit(event)" class="mt-4 space-y-3 text-sm">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">天氣狀況</label>
+                        <select id="weatherIconInput" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                            <option value="sun">☀️ 晴朗乾冷</option>
+                            <option value="cloud-sun">⛅ 晴時多雲</option>
+                            <option value="cloud">☁️ 多雲陰天</option>
+                            <option value="snowflake">❄️ 低溫降雪</option>
+                            <option value="cloud-rain">🌧️ 有雨備案</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 mb-1">氣溫範圍</label>
+                        <input type="text" id="weatherTempInput" required placeholder="例如：-2°C ~ 5°C" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">親子保暖穿搭＆室內動線建議</label>
+                    <textarea id="weatherTipInput" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeWeatherModal()" class="px-4 py-2 rounded-xl text-slate-600 bg-slate-100 font-medium">取消</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-white bg-coral-500 font-semibold">更新天氣</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. 新增提醒 Modal -->
+    <div id="reminderModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-bold text-lg text-navy-900">新增今日提醒事項</h3>
+                <button onclick="closeReminderModal()" class="p-1.5 text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="addReminder(event)" class="mt-4 space-y-3 text-sm">
+                <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">提醒內容</label>
+                    <input type="text" id="newReminderText" required placeholder="例如：隨身攜帶護照辦現場退稅、幫女兒帶保溫瓶" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-amber-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeReminderModal()" class="px-4 py-2 rounded-xl text-slate-600 bg-slate-100 font-medium">取消</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-white bg-amber-600 hover:bg-amber-700 font-semibold">加入清單</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- 5. 資料備份、Google 試算表雲端同步與重置 Modal -->
     <div id="settingsModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 shadow-xl">
@@ -531,7 +592,7 @@
                         </button>
                     </div>
 
-                    <!-- 摺疊教學：如何 1 分鐘建立 Google 試算表資料庫 -->
+                    <!-- 摺疊教學 -->
                     <details class="bg-white/90 rounded-lg border border-emerald-200/80 p-2.5 text-xs">
                         <summary class="font-bold text-emerald-800 cursor-pointer select-none flex items-center justify-between">
                             <span>📖 點此查看：1 分鐘建立 Google 試算表資料庫教學</span>
@@ -573,215 +634,88 @@
             </div>
         </div>
     </div>
-        // ==================== 狀態管理與 localStorage + Google Sheets 雲端同步 ====================
-        const STORAGE_KEY = 'seoul_family_trip_2026_doc_v4';
-        const SHEET_URL_KEY = 'seoul_family_trip_gsheet_url_v1';
-        let appData = loadData();
-        let googleSheetUrl = localStorage.getItem(SHEET_URL_KEY) || '';
-        let currentTab = 'day1'; // 'day1' ~ 'day5' 或 'expenses'
-        let isSyncingCloud = false;
-        let liveWeatherState = {
-            status: 'loading', // 'loading' | 'success' | 'error'
-            currentTemp: null,
-            currentCode: null,
-            updatedAt: '',
-            dailyMap: {} // '2026-12-05' -> { max, min, code, precipProb }
-        };
 
-        function loadData() {
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    const parsed = JSON.parse(saved);
-                    if (!parsed.budgetTwd) parsed.budgetTwd = 60000;
-                    return parsed;
-                }
-            } catch (e) {
-                console.error('讀取本機儲存失敗:', e);
-            }
-            return JSON.parse(JSON.stringify(DEFAULT_DATA));
-        }
+    <!-- 6. 自訂確認重置視窗 -->
+    <div id="resetConfirmModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-bold text-base text-navy-900">確定要重置所有資料嗎？</h3>
+            <p class="text-xs text-slate-500 mt-1.5">這將會清除您目前修改的行程與記帳紀錄，並恢復為預設的《首爾親子行》五天四夜行程。</p>
+            <div class="flex gap-2.5 mt-4">
+                <button onclick="document.getElementById('resetConfirmModal').classList.add('hidden')" class="flex-1 py-2 rounded-xl bg-slate-100 text-slate-700 font-medium text-sm">取消</button>
+                <button onclick="executeResetData()" class="flex-1 py-2 rounded-xl bg-rose-600 text-white font-semibold text-sm">確定重置</button>
+            </div>
+        </div>
+    </div>
 
-        function saveData(skipCloudPush = false) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-            } catch (e) {
-                console.error('儲存至本機失敗:', e);
-            }
-            // 若已連結 Google 試算表，自動背景同步寫入雲端資料庫
-            if (!skipCloudPush && googleSheetUrl) {
-                pushToGoogleSheet(false);
-            }
-        }
+    <!-- 輕量提示氣泡 (Toast) -->
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-navy-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50 flex items-center gap-1.5">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMsg">已複製</span>
+    </div>
 
-        // ==================== Google Sheets (Apps Script) 雲端資料庫讀寫 ====================
-        function updateCloudStatusUI(state, labelText) {
-            const icon = document.getElementById('cloudSyncIcon');
-            const badge = document.getElementById('cloudSyncBadgeText');
-            const modalLabel = document.getElementById('cloudStatusLabel');
-
-            if (icon) {
-                icon.className = 'w-4 h-4 ' + (
-                    state === 'synced' ? 'text-emerald-400' :
-                    state === 'syncing' ? 'text-amber-400 animate-pulse' :
-                    state === 'error' ? 'text-rose-400' : 'text-slate-300'
-                );
-            }
-            if (badge && labelText) badge.textContent = labelText;
-            if (modalLabel) {
-                modalLabel.textContent = labelText || (googleSheetUrl ? '已連結試算表' : '尚未連結');
-                modalLabel.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full ' + (
-                    state === 'synced' ? 'bg-emerald-200 text-emerald-900' :
-                    state === 'syncing' ? 'bg-amber-200 text-amber-900' :
-                    state === 'error' ? 'bg-rose-200 text-rose-900' : 'bg-slate-200 text-slate-600'
-                );
-            }
-        }
-
-        function saveGoogleSheetUrl() {
-            const input = document.getElementById('googleSheetApiInput');
-            const url = input ? input.value.trim() : '';
-            if (!url) {
-                googleSheetUrl = '';
-                localStorage.removeItem(SHEET_URL_KEY);
-                updateCloudStatusUI('idle', '尚未連結');
-                showToast('已中斷 Google 試算表連結');
-                return;
-            }
-            if (!url.startsWith('https://script.google.com/')) {
-                showToast('請輸入正確的 Google Apps Script (/exec) 網址');
-                return;
-            }
-            googleSheetUrl = url;
-            localStorage.setItem(SHEET_URL_KEY, url);
-            pullFromGoogleSheet(true);
-        }
-
-        async function pullFromGoogleSheet(manual = false) {
-            if (!googleSheetUrl) return;
-            updateCloudStatusUI('syncing', '同步讀取中...');
-            try {
-                const res = await fetch(`${googleSheetUrl}?action=get&t=${Date.now()}`);
-                const result = await res.json();
-                if (result && result.status === 'ok') {
-                    if (result.data && Array.isArray(result.data.days)) {
-                        appData = result.data;
-                        if (!appData.budgetTwd) appData.budgetTwd = 60000;
-                        saveData(true); // 僅更新本機，不再反推
-                        renderTabs();
-                        renderCurrentView();
-                        updateCloudStatusUI('synced', '已同步試算表');
-                        if (manual) showToast('已從 Google 試算表載入最新共用資料！');
-                    } else {
-                        // 試算表剛建立尚未有任何資料，將目前 APP 的預設資料初始化寫入試算表
-                        await pushToGoogleSheet(manual);
-                    }
-                } else {
-                    throw new Error('回傳格式異常');
-                }
-            } catch (err) {
-                console.error('讀取 Google 試算表失敗:', err);
-                updateCloudStatusUI('error', '同步失敗');
-                if (manual) showToast('讀取失敗，請確認 Apps Script 部署權限已設為「所有人」');
-            }
-        }
-
-        async function pushToGoogleSheet(manual = false) {
-            if (!googleSheetUrl || isSyncingCloud) return;
-            isSyncingCloud = true;
-            updateCloudStatusUI('syncing', '寫入試算表中...');
-            try {
-                // 使用 text/plain 避免 CORS preflight 阻擋，Apps Script e.postData.contents 可直接解析 JSON
-                const res = await fetch(googleSheetUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'save',
-                        updatedAt: new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' }),
-                        data: appData
-                    })
-                });
-                const result = await res.json();
-                if (result && result.status === 'ok') {
-                    updateCloudStatusUI('synced', '已同步試算表');
-                    if (manual) showToast('已成功將最新行程與記帳寫入 Google 試算表！');
-                } else {
-                    throw new Error('寫入失敗');
-                }
-            } catch (err) {
-                console.error('寫入 Google 試算表失敗:', err);
-                updateCloudStatusUI('error', '雲端寫入異常');
-                if (manual) showToast('寫入試算表失敗，請檢查網路或部署網址');
-            } finally {
-                isSyncingCloud = false;
-            }
-        }
-
-        function copyAppsScriptCode() {
-            const scriptCode = `// 首爾五天四夜旅遊 APP - Google 試算表資料庫後端 (Apps Script)
-function doGet(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const dbSheet = getOrCreateSheet(ss, 'APP_DB');
-  const rawJson = dbSheet.getRange('A2').getValue();
-  let parsedData = null;
-  if (rawJson) {
-    try { parsedData = JSON.parse(rawJson); } catch (err) {}
-  }
-  return ContentService.createTextOutput(JSON.stringify({
-    status: 'ok',
-    data: parsedData
-  })).setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const body = JSON.parse(e.postData.contents);
-  const appData = body.data;
-  const updatedAt = body.updatedAt || new Date().toString();
-
-  // 1. 儲存完整同步狀態至 APP_DB 分頁
-  const dbSheet = getOrCreateSheet(ss, 'APP_DB');
-  dbSheet.getRange('A1:B1').setValues([['最後同步時間', '完整JSON資料']]);
-  dbSheet.getRange('A2:B2').setValues([[updatedAt, JSON.stringify(appData)]]);
-
-  // 2. 同步輸出人類可讀的「行程總表」分頁
-  const itinSheet = getOrCreateSheet(ss, '行程總表');
-  itinSheet.clear();
-  const itinRows = [['天數', '日期', '時間', '分類', '景點/餐廳名稱', 'NaverMap關鍵字', '方案B名稱', '方案B關鍵字', '亮點說明']];
-  (appData.days || []).forEach(day => {
-    (day.items || []).forEach(item => {
-      itinRows.push([
-        day.label, day.date, item.time, item.category, item.title,
-        item.naverQuery || '', item.altTitle || '', item.altNaverQuery || '', item.note || ''
-      ]);
-    });
-  });
-  itinSheet.getRange(1, 1, itinRows.length, 9).setValues(itinRows);
-
-  // 3. 同步輸出人類可讀的「記帳明細」分頁
-  const expSheet = getOrCreateSheet(ss, '記帳明細');
-  expSheet.clear();
-  const rate = appData.exchangeRate || 42.5;
-  const expRows = [['日期', '分類', '項目名稱', '幣別', '原始金額', '約合台幣(TWD)', '付款方式']];
-  (appData.expenses || []).forEach(exp => {
-    const twd = exp.currency === 'TWD' ? exp.amount : Math.round(exp.amount / rate);
-    expRows.push([exp.day, exp.category, exp.title, exp.currency, exp.amount, twd, exp.payment]);
-  });
-  expSheet.getRange(1, 1, expRows.length, 7).setValues(expRows);
-
-  return ContentService.createTextOutput(JSON.stringify({
-    status: 'ok',
-    updatedAt: updatedAt
-  })).setMimeType(ContentService.MimeType.JSON);
-}
-
-function getOrCreateSheet(ss, name) {
-  let sheet = ss.getSheetByName(name);
-  if (!sheet) sheet = ss.insertSheet(name);
-  return sheet;
-}`;
-            copyText(scriptCode, 'Google Apps Script 程式碼');
-        }
+    <!-- ==================== 核心 JavaScript 邏輯 ==================== -->
+    <script>
+        // ==================== 預設首爾五天四夜親子行程資料 ====================
+        const DEFAULT_DATA = {
+            exchangeRate: 42.5,
+            budgetTwd: 60000,
+            days: [
+                {
+                    id: 'day1',
+                    label: 'Day 1',
+                    date: '12/5 (六)',
+                    theme: '抵達首爾 ➔ 弘大飯店 ➔ 宵夜＆交通卡辦理',
+                    weather: {
+                        icon: 'cloud-sun',
+                        condition: '晴時多雲・乾冷',
+                        temp: '-2°C ~ 5°C',
+                        feelsLike: '日出 07:31 / 日落 17:14｜夜間體感約 -4°C',
+                        tip: '晚上抵達仁川機場與弘大商圈氣溫低，出關前務必穿上防風羽絨外套、毛帽與圍巾，暖暖包請隨身攜帶勿託運。'
+                    },
+                    reminders: [
+                        { id: 'r1-1', text: '起飛前 72 小時內完成韓國電子入境卡 (e-Arrival Card) 線上填寫', done: false },
+                        { id: 'r1-2', text: '嚴禁託運：暖暖包與行動電源務必放隨身手提；日本 EVE 止痛藥嚴禁帶入境', done: false },
+                        { id: 'r1-3', text: 'L7 弘大大廳機台辦理大人 WOWPASS 換匯儲值；超商買女兒兒童 T-money 並出示護照登錄生日享半價', done: false }
+                    ],
+                    items: [
+                        {
+                            id: 'i1-1',
+                            time: '18:45',
+                            category: '交通',
+                            title: '抵達仁川機場 T1 ➔ 搭乘 AREX 普通車直達弘大',
+                            naverQuery: '홍대입구역',
+                            note: '搭乘長榮 BR160 抵達仁川 T1，走「藍色閘口」搭乘 AREX 機場快線普通車（約 53 分鐘直達弘大入口站），從 1 號出口搭電扶梯上來步行 2 分鐘即達樂天 L7 弘大飯店。'
+                        },
+                        {
+                            id: 'i1-2',
+                            time: '20:30',
+                            category: '交通',
+                            title: '樂天 L7 弘大飯店 Check-in ＆ 辦卡',
+                            naverQuery: 'L7 홍대',
+                            note: '辦理入住（12/05–12/07 前兩晚）。大廳 WOWPASS 機台可直接插台幣千元鈔兌換韓元；旁邊便利商店買女兒兒童 T-money 卡並請店員登錄護照生日享半價優惠！'
+                        },
+                        {
+                            id: 'i1-3',
+                            time: '21:15',
+                            category: '美食',
+                            title: '弘大暖胃宵夜二選一：A.百年百歲蔘雞湯 / B.橋村炸雞',
+                            primaryLabel: 'A. 百年百歲土種蔘雞湯 弘大總店',
+                            naverQuery: '백년토종삼계탕 홍대본점',
+                            altTitle: 'B. 橋村炸雞 弘大店',
+                            altNaverQuery: '교촌치킨 홍대점',
+                            note: '【方案A】百年百歲蔘雞湯（營業至22:00，乳白濃郁雞湯完全不辣，最適合女兒）；【方案B】橋村炸雞（營業至02:00，必點 Honey Combo 蜂蜜口味炸雞，不辣帶甜）。'
+                        },
+                        {
+                            id: 'i1-4',
+                            time: '22:15',
+                            category: '購物',
+                            title: 'Olive Young 弘大旗艦店初探＆補貨',
+                            naverQuery: '올리브영 홍대타운',
+                            note: '單筆滿 ₩15,000 出示「護照實體本」直接現場扣稅！先買保濕護唇膏、護手霜與面膜對抗首爾乾燥空氣。'
+                        }
                     ]
                 },
                 {
@@ -1040,16 +974,19 @@ function getOrCreateSheet(ss, name) {
             ]
         };
 
-        // ==================== 狀態管理與 localStorage ====================
+        // ==================== 狀態管理與 localStorage + Google Sheets 雲端同步 ====================
         const STORAGE_KEY = 'seoul_family_trip_2026_doc_v4';
+        const SHEET_URL_KEY = 'seoul_family_trip_gsheet_url_v1';
         let appData = loadData();
+        let googleSheetUrl = localStorage.getItem(SHEET_URL_KEY) || '';
         let currentTab = 'day1'; // 'day1' ~ 'day5' 或 'expenses'
+        let isSyncingCloud = false;
         let liveWeatherState = {
-            status: 'loading', // 'loading' | 'success' | 'error'
+            status: 'loading',
             currentTemp: null,
             currentCode: null,
             updatedAt: '',
-            dailyMap: {} // '2026-12-05' -> { max, min, code, precipProb }
+            dailyMap: {}
         };
 
         function loadData() {
@@ -1066,12 +1003,182 @@ function getOrCreateSheet(ss, name) {
             return JSON.parse(JSON.stringify(DEFAULT_DATA));
         }
 
-        function saveData() {
+        function saveData(skipCloudPush = false) {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
             } catch (e) {
                 console.error('儲存至本機失敗:', e);
             }
+            if (!skipCloudPush && googleSheetUrl) {
+                pushToGoogleSheet(false);
+            }
+        }
+
+        // ==================== Google Sheets (Apps Script) 雲端資料庫讀寫 ====================
+        function updateCloudStatusUI(state, labelText) {
+            const icon = document.getElementById('cloudSyncIcon');
+            const badge = document.getElementById('cloudSyncBadgeText');
+            const modalLabel = document.getElementById('cloudStatusLabel');
+
+            if (icon) {
+                icon.className = 'w-4 h-4 ' + (
+                    state === 'synced' ? 'text-emerald-400' :
+                    state === 'syncing' ? 'text-amber-400 animate-pulse' :
+                    state === 'error' ? 'text-rose-400' : 'text-slate-300'
+                );
+            }
+            if (badge && labelText) badge.textContent = labelText;
+            if (modalLabel) {
+                modalLabel.textContent = labelText || (googleSheetUrl ? '已連結試算表' : '尚未連結');
+                modalLabel.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full ' + (
+                    state === 'synced' ? 'bg-emerald-200 text-emerald-900' :
+                    state === 'syncing' ? 'bg-amber-200 text-amber-900' :
+                    state === 'error' ? 'bg-rose-200 text-rose-900' : 'bg-slate-200 text-slate-600'
+                );
+            }
+        }
+
+        function saveGoogleSheetUrl() {
+            const input = document.getElementById('googleSheetApiInput');
+            const url = input ? input.value.trim() : '';
+            if (!url) {
+                googleSheetUrl = '';
+                localStorage.removeItem(SHEET_URL_KEY);
+                updateCloudStatusUI('idle', '尚未連結');
+                showToast('已中斷 Google 試算表連結');
+                return;
+            }
+            if (!url.startsWith('https://script.google.com/')) {
+                showToast('請輸入正確的 Google Apps Script (/exec) 網址');
+                return;
+            }
+            googleSheetUrl = url;
+            localStorage.setItem(SHEET_URL_KEY, url);
+            pullFromGoogleSheet(true);
+        }
+
+        async function pullFromGoogleSheet(manual = false) {
+            if (!googleSheetUrl) return;
+            updateCloudStatusUI('syncing', '同步讀取中...');
+            try {
+                const res = await fetch(`${googleSheetUrl}?action=get&t=${Date.now()}`);
+                const result = await res.json();
+                if (result && result.status === 'ok') {
+                    if (result.data && Array.isArray(result.data.days)) {
+                        appData = result.data;
+                        if (!appData.budgetTwd) appData.budgetTwd = 60000;
+                        saveData(true);
+                        renderTabs();
+                        renderCurrentView();
+                        updateCloudStatusUI('synced', '已同步試算表');
+                        if (manual) showToast('已從 Google 試算表載入最新共用資料！');
+                    } else {
+                        await pushToGoogleSheet(manual);
+                    }
+                } else {
+                    throw new Error('回傳格式異常');
+                }
+            } catch (err) {
+                console.error('讀取 Google 試算表失敗:', err);
+                updateCloudStatusUI('error', '同步失敗');
+                if (manual) showToast('讀取失敗，請確認 Apps Script 部署權限已設為「所有人」');
+            }
+        }
+
+        async function pushToGoogleSheet(manual = false) {
+            if (!googleSheetUrl || isSyncingCloud) return;
+            isSyncingCloud = true;
+            updateCloudStatusUI('syncing', '寫入試算表中...');
+            try {
+                const res = await fetch(googleSheetUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'save',
+                        updatedAt: new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' }),
+                        data: appData
+                    })
+                });
+                const result = await res.json();
+                if (result && result.status === 'ok') {
+                    updateCloudStatusUI('synced', '已同步試算表');
+                    if (manual) showToast('已成功將最新行程與記帳寫入 Google 試算表！');
+                } else {
+                    throw new Error('寫入失敗');
+                }
+            } catch (err) {
+                console.error('寫入 Google 試算表失敗:', err);
+                updateCloudStatusUI('error', '雲端寫入異常');
+                if (manual) showToast('寫入試算表失敗，請檢查網路或部署網址');
+            } finally {
+                isSyncingCloud = false;
+            }
+        }
+
+        function copyAppsScriptCode() {
+            const scriptCode = `// 首爾五天四夜旅遊 APP - Google 試算表資料庫後端 (Apps Script)
+function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const dbSheet = getOrCreateSheet(ss, 'APP_DB');
+  const rawJson = dbSheet.getRange('A2').getValue();
+  let parsedData = null;
+  if (rawJson) {
+    try { parsedData = JSON.parse(rawJson); } catch (err) {}
+  }
+  return ContentService.createTextOutput(JSON.stringify({
+    status: 'ok',
+    data: parsedData
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const body = JSON.parse(e.postData.contents);
+  const appData = body.data;
+  const updatedAt = body.updatedAt || new Date().toString();
+
+  // 1. 儲存完整同步狀態至 APP_DB 分頁
+  const dbSheet = getOrCreateSheet(ss, 'APP_DB');
+  dbSheet.getRange('A1:B1').setValues([['最後同步時間', '完整JSON資料']]);
+  dbSheet.getRange('A2:B2').setValues([[updatedAt, JSON.stringify(appData)]]);
+
+  // 2. 同步輸出人類可讀的「行程總表」分頁
+  const itinSheet = getOrCreateSheet(ss, '行程總表');
+  itinSheet.clear();
+  const itinRows = [['天數', '日期', '時間', '分類', '景點/餐廳名稱', 'NaverMap關鍵字', '方案B名稱', '方案B關鍵字', '亮點說明']];
+  (appData.days || []).forEach(day => {
+    (day.items || []).forEach(item => {
+      itinRows.push([
+        day.label, day.date, item.time, item.category, item.title,
+        item.naverQuery || '', item.altTitle || '', item.altNaverQuery || '', item.note || ''
+      ]);
+    });
+  });
+  itinSheet.getRange(1, 1, itinRows.length, 9).setValues(itinRows);
+
+  // 3. 同步輸出人類可讀的「記帳明細」分頁
+  const expSheet = getOrCreateSheet(ss, '記帳明細');
+  expSheet.clear();
+  const rate = appData.exchangeRate || 42.5;
+  const expRows = [['日期', '分類', '項目名稱', '幣別', '原始金額', '約合台幣(TWD)', '付款方式']];
+  (appData.expenses || []).forEach(exp => {
+    const twd = exp.currency === 'TWD' ? exp.amount : Math.round(exp.amount / rate);
+    expRows.push([exp.day, exp.category, exp.title, exp.currency, exp.amount, twd, exp.payment]);
+  });
+  expSheet.getRange(1, 1, expRows.length, 7).setValues(expRows);
+
+  return ContentService.createTextOutput(JSON.stringify({
+    status: 'ok',
+    updatedAt: updatedAt
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function getOrCreateSheet(ss, name) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) sheet = ss.insertSheet(name);
+  return sheet;
+}`;
+            copyText(scriptCode, 'Google Apps Script 程式碼');
         }
 
         // ==================== 串接 Open-Meteo 氣象 API (首爾即時氣溫與預報) ====================
@@ -1088,7 +1195,6 @@ function getOrCreateSheet(ss, name) {
             if (currentTab !== 'expenses') renderDayView(currentTab);
 
             try {
-                // 首爾座標 (37.5665, 126.9780)，串接 Open-Meteo 公開氣象 API
                 const url = 'https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.9780&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7';
                 const res = await fetch(url);
                 if (!res.ok) throw new Error('氣象 API 回應異常');
@@ -1130,18 +1236,77 @@ function getOrCreateSheet(ss, name) {
             }
         }
 
-        // ==================== 初始化與渲染控制 ====================
+        // ==================== 分頁導覽與初始化 ====================
+        function renderTabs() {
+            const nav = document.getElementById('dayTabs');
+            if (!nav) return;
+
+            const dayButtons = appData.days.map(day => {
+                const isActive = currentTab === day.id;
+                return `
+                    <button onclick="switchTab('${day.id}')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex flex-col items-center ${isActive ? 'bg-coral-500 text-white shadow-sm' : 'bg-white/10 text-slate-300 hover:bg-white/20'}">
+                        <span>${day.label}</span>
+                        <span class="text-[10px] font-normal opacity-90">${day.date}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const isExpActive = currentTab === 'expenses';
+            const expButton = `
+                <button onclick="switchTab('expenses')" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition flex flex-col items-center ${isExpActive ? 'bg-emerald-500 text-white shadow-sm' : 'bg-white/10 text-slate-300 hover:bg-white/20'}">
+                    <span>💰 記帳</span>
+                    <span class="text-[10px] font-normal opacity-90">預算總覽</span>
+                </button>
+            `;
+
+            nav.innerHTML = dayButtons + expButton;
+        }
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            renderTabs();
+            renderCurrentView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderCurrentView() {
+            const itinView = document.getElementById('itineraryView');
+            const expView = document.getElementById('expensesView');
+            const navItin = document.getElementById('navBtnItinerary');
+            const navExp = document.getElementById('navBtnExpenses');
+
+            if (currentTab === 'expenses') {
+                itinView.classList.add('hidden');
+                expView.classList.remove('hidden');
+                navItin.className = 'flex flex-col items-center gap-0.5 py-1 px-4 text-slate-500 font-medium text-xs';
+                navExp.className = 'flex flex-col items-center gap-0.5 py-1 px-4 text-coral-600 font-bold text-xs';
+                renderExpenses();
+            } else {
+                expView.classList.add('hidden');
+                itinView.classList.remove('hidden');
+                navItin.className = 'flex flex-col items-center gap-0.5 py-1 px-4 text-coral-600 font-bold text-xs';
+                navExp.className = 'flex flex-col items-center gap-0.5 py-1 px-4 text-slate-500 font-medium text-xs';
+                renderDayView(currentTab);
+            }
+            lucide.createIcons();
+        }
+
         function initApp() {
-            document.getElementById('exchangeRateInput').value = appData.exchangeRate;
+            const rateInput = document.getElementById('exchangeRateInput');
+            if (rateInput) rateInput.value = appData.exchangeRate || 42.5;
+
             const budgetInput = document.getElementById('budgetTwdInput');
             if (budgetInput) budgetInput.value = appData.budgetTwd || 60000;
+
             const sheetInput = document.getElementById('googleSheetApiInput');
             if (sheetInput) sheetInput.value = googleSheetUrl;
+
             updateCloudStatusUI(googleSheetUrl ? 'syncing' : 'idle', googleSheetUrl ? '已連結試算表' : '尚未連結');
 
             renderTabs();
             renderCurrentView();
             fetchSeoulLiveWeather(false);
+
             if (googleSheetUrl) {
                 pullFromGoogleSheet(false);
             }
@@ -1153,7 +1318,6 @@ function getOrCreateSheet(ss, name) {
             const day = appData.days.find(d => d.id === dayId);
             if (!day) return;
 
-            // 對應行程日期 (2026-12-05 ~ 2026-12-09) 與即時氣象資料
             const dateIsoMap = {
                 'day1': '2026-12-05',
                 'day2': '2026-12-06',
@@ -1266,7 +1430,6 @@ function getOrCreateSheet(ss, name) {
 
                     return `
                         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 card-hover relative">
-                            <!-- 頂部：時間、分類標籤、排序與操作按鈕 -->
                             <div class="flex items-center justify-between gap-2 mb-2">
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="inline-flex items-center gap-1 text-xs font-bold text-navy-900 bg-slate-100 px-2.5 py-1 rounded-lg">
@@ -1279,7 +1442,6 @@ function getOrCreateSheet(ss, name) {
                                     ${hasAlt ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700">二選一雙導航</span>` : ''}
                                 </div>
 
-                                <!-- 微調順序與編輯刪除 -->
                                 <div class="flex items-center gap-1">
                                     <button onclick="moveItem(${index}, -1)" ${index === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-400 hover:text-navy-900 hover:bg-slate-100 disabled:opacity-30" title="上移">
                                         <i data-lucide="chevron-up" class="w-4 h-4"></i>
@@ -1296,13 +1458,10 @@ function getOrCreateSheet(ss, name) {
                                 </div>
                             </div>
 
-                            <!-- 中段：景點標題與備註 -->
                             <h3 class="font-bold text-base sm:text-lg text-navy-900 leading-snug">${item.title}</h3>
                             ${item.note ? `<p class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">${item.note}</p>` : ''}
 
-                            <!-- 底部：Naver Map 專屬導航按鈕與複製韓文關鍵字 (支援單一地點或二選一雙地點) -->
                             <div class="mt-3.5 pt-3 border-t border-slate-100 space-y-2.5">
-                                <!-- 主要 / 方案 A -->
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <div class="flex items-center gap-1.5 text-xs text-slate-500 bg-slate-50 px-2.5 py-1.5 rounded-lg max-w-full">
                                         ${primaryTag}
@@ -1319,7 +1478,6 @@ function getOrCreateSheet(ss, name) {
                                     </a>
                                 </div>
 
-                                <!-- 方案 B (若為二選一地點則顯示第二組複製與導航按鈕) -->
                                 ${hasAlt ? `
                                 <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-dashed border-slate-200/80">
                                     <div class="flex items-center gap-1.5 text-xs text-slate-500 bg-indigo-50/60 px-2.5 py-1.5 rounded-lg max-w-full">
@@ -1357,6 +1515,7 @@ function getOrCreateSheet(ss, name) {
 
         // ==================== 行程修改、微調、排序與提醒操作 ====================
         function openItemModal(itemId = null) {
+            if (currentTab === 'expenses') switchTab('day1');
             const day = appData.days.find(d => d.id === currentTab);
             if (!day) return;
 
@@ -1389,6 +1548,7 @@ function getOrCreateSheet(ss, name) {
             }
 
             modal.classList.remove('hidden');
+            lucide.createIcons();
         }
 
         function closeItemModal() {
@@ -1458,7 +1618,6 @@ function getOrCreateSheet(ss, name) {
             showToast('已調整行程順序');
         }
 
-        // 天氣微調
         function openWeatherModal() {
             const day = appData.days.find(d => d.id === currentTab);
             if (!day) return;
@@ -1466,6 +1625,7 @@ function getOrCreateSheet(ss, name) {
             document.getElementById('weatherTempInput').value = day.weather.temp;
             document.getElementById('weatherTipInput').value = day.weather.tip;
             document.getElementById('weatherModal').classList.remove('hidden');
+            lucide.createIcons();
         }
 
         function closeWeatherModal() {
@@ -1496,7 +1656,6 @@ function getOrCreateSheet(ss, name) {
             showToast('已更新今日天氣資訊');
         }
 
-        // 提醒事項操作
         function toggleReminder(remId) {
             const day = appData.days.find(d => d.id === currentTab);
             if (!day) return;
@@ -1510,6 +1669,7 @@ function getOrCreateSheet(ss, name) {
         function openAddReminderModal() {
             document.getElementById('newReminderText').value = '';
             document.getElementById('reminderModal').classList.remove('hidden');
+            lucide.createIcons();
             setTimeout(() => document.getElementById('newReminderText').focus(), 100);
         }
 
@@ -1673,7 +1833,6 @@ function getOrCreateSheet(ss, name) {
                 }
             }
 
-            // 渲染分類長條圖
             const catStatsEl = document.getElementById('categoryStats');
             const catEntries = Object.entries(catTotals).filter(([_, val]) => val > 0).sort((a, b) => b[1] - a[1]);
 
@@ -1696,7 +1855,6 @@ function getOrCreateSheet(ss, name) {
                 }).join('');
             }
 
-            // 渲染消費明細
             const filterDay = document.getElementById('filterExpDay').value;
             const filtered = filterDay === 'ALL' ? appData.expenses : appData.expenses.filter(e => e.day === filterDay);
             const listEl = document.getElementById('expenseList');
@@ -1775,7 +1933,6 @@ function getOrCreateSheet(ss, name) {
             }, 2200);
         }
 
-        // 匯出記帳 CSV
         function exportExpensesCSV() {
             const headers = ['日期', '分類', '項目名稱', '原始幣別', '原始金額', '約合台幣(TWD)', '付款方式'];
             const rows = appData.expenses.map(exp => [
@@ -1798,7 +1955,6 @@ function getOrCreateSheet(ss, name) {
             showToast('已匯出記帳 CSV 表格');
         }
 
-        // 匯出與匯入備份
         function exportData() {
             const dataStr = JSON.stringify(appData, null, 2);
             const blob = new Blob([dataStr], { type: 'application/json' });
@@ -1837,6 +1993,7 @@ function getOrCreateSheet(ss, name) {
 
         function confirmResetData() {
             document.getElementById('resetConfirmModal').classList.remove('hidden');
+            lucide.createIcons();
         }
 
         function executeResetData() {
