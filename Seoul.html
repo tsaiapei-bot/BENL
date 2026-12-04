@@ -460,6 +460,11 @@
                 </div>
 
                 <div>
+                    <label class="block text-xs font-medium text-slate-600 mb-1">主要 / 方案 A 中文標籤名稱 <span class="text-slate-400 font-normal">(選填，二選一時顯示於導航欄)</span></label>
+                    <input type="text" id="itemPrimaryLabel" placeholder="例如：A. 豚壽百 弘大直營店" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-coral-500">
+                </div>
+
+                <div>
                     <label class="block text-xs font-medium text-slate-600 mb-1">
                         Naver Map 韓文關鍵字 (主要 / 方案 A) <span class="text-naver-600 font-normal">(導航與給司機看最準確)</span>
                     </label>
@@ -1645,6 +1650,7 @@ function getOrCreateSheet(ss, name) {
                 document.getElementById('itemTime').value = item.time;
                 document.getElementById('itemCategory').value = item.category;
                 document.getElementById('itemTitle').value = item.title;
+                document.getElementById('itemPrimaryLabel').value = item.primaryLabel || '';
                 document.getElementById('itemNaverQuery').value = item.naverQuery;
                 document.getElementById('itemAltTitle').value = item.altTitle || '';
                 document.getElementById('itemAltNaverQuery').value = item.altNaverQuery || '';
@@ -1655,6 +1661,7 @@ function getOrCreateSheet(ss, name) {
                 document.getElementById('itemTime').value = '15:00';
                 document.getElementById('itemCategory').value = '購物';
                 document.getElementById('itemTitle').value = '';
+                document.getElementById('itemPrimaryLabel').value = '';
                 document.getElementById('itemNaverQuery').value = '';
                 document.getElementById('itemAltTitle').value = '';
                 document.getElementById('itemAltNaverQuery').value = '';
@@ -1675,7 +1682,7 @@ function getOrCreateSheet(ss, name) {
             if (!day) return;
 
             const editId = document.getElementById('editItemId').value;
-            const existingItem = editId ? day.items.find(i => i.id === editId) : null;
+            const primaryLabelVal = document.getElementById('itemPrimaryLabel').value.trim();
             const altTitleVal = document.getElementById('itemAltTitle').value.trim();
             const altQueryVal = document.getElementById('itemAltNaverQuery').value.trim();
 
@@ -1684,7 +1691,7 @@ function getOrCreateSheet(ss, name) {
                 time: document.getElementById('itemTime').value.trim(),
                 category: document.getElementById('itemCategory').value,
                 title: document.getElementById('itemTitle').value.trim(),
-                primaryLabel: existingItem && existingItem.primaryLabel ? existingItem.primaryLabel : (altQueryVal ? '方案 A' : ''),
+                primaryLabel: primaryLabelVal || (altQueryVal ? '方案 A' : ''),
                 naverQuery: document.getElementById('itemNaverQuery').value.trim(),
                 altTitle: altTitleVal,
                 altNaverQuery: altQueryVal,
