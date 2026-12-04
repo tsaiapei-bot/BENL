@@ -283,7 +283,7 @@
     <!-- 底部固定快捷列 (手機版友善操作) -->
     <footer class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-20">
         <div class="max-w-3xl mx-auto px-4 py-2 flex items-center justify-around">
-            <button onclick="switchTab(currentDay === 'expenses' ? 'day1' : currentDay)" id="navBtnItinerary" class="flex flex-col items-center gap-0.5 py-1 px-4 text-coral-600 font-bold text-xs">
+            <button onclick="switchTab(currentTab === 'expenses' ? 'day1' : currentTab)" id="navBtnItinerary" class="flex flex-col items-center gap-0.5 py-1 px-4 text-coral-600 font-bold text-xs">
                 <i data-lucide="calendar-days" class="w-5 h-5"></i>
                 <span>每日行程</span>
             </button>
@@ -575,7 +575,7 @@
                         <span id="cloudStatusLabel" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600">尚未連結</span>
                     </div>
                     <p class="text-[11px] text-emerald-900/80 leading-relaxed">
-                        貼上您的 <strong>Google Apps Script 網頁應用程式網址</strong>，所有人開啟網頁都會自動從同一份 Google 試算表讀取最新行程與記帳，修改後也會即時寫回試算表！
+                        貼上您的 <strong>Google Apps Script 網頁應用程式網址</strong>，手機與電腦切換回來時會自動檢查版本並即時同步最新行程、提醒與記帳（內建防舊資料覆蓋保護）！
                     </p>
                     <div>
                         <input type="url" id="googleSheetApiInput" placeholder="https://script.google.com/macros/s/....../exec" class="w-full bg-white border border-emerald-300 rounded-lg px-3 py-2 text-xs font-mono text-slate-700 focus:outline-none focus:border-emerald-600">
@@ -587,8 +587,8 @@
                         <button onclick="pullFromGoogleSheet(true)" class="bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold text-xs py-2 px-3 rounded-lg transition flex items-center gap-1" title="從試算表強制拉取最新資料">
                             <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i> 拉取最新
                         </button>
-                        <button onclick="pushToGoogleSheet(true)" class="bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold text-xs py-2 px-3 rounded-lg transition flex items-center gap-1" title="將目前畫面資料寫入試算表">
-                            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> 推送覆蓋
+                        <button onclick="pushToGoogleSheet(true, true)" class="bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold text-xs py-2 px-3 rounded-lg transition flex items-center gap-1" title="將目前畫面資料強制覆蓋寫入試算表">
+                            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> 強制覆蓋雲端
                         </button>
                     </div>
 
@@ -660,6 +660,7 @@
     <script>
         // ==================== 預設首爾五天四夜親子行程資料 ====================
         const DEFAULT_DATA = {
+            lastModified: 0,
             exchangeRate: 42.5,
             budgetTwd: 60000,
             days: [
@@ -974,13 +975,17 @@
             ]
         };
 
-        // ==================== 狀態管理與 localStorage + Google Sheets 雲端同步 ====================
+        // ==================== 狀態管理與 localStorage + Google Sheets 防覆蓋雙向同步 ====================
         const STORAGE_KEY = 'seoul_family_trip_2026_doc_v4';
         const SHEET_URL_KEY = 'seoul_family_trip_gsheet_url_v1';
+        // ★ 提示：將下方 DEFAULT_SHEET_URL 填入你的 /exec 網址，所有家人手機打開就會免設定自動連線！
+        const DEFAULT_SHEET_URL = '';
+
         let appData = loadData();
-        let googleSheetUrl = localStorage.getItem(SHEET_URL_KEY) || '';
+        let googleSheetUrl = localStorage.getItem(SHEET_URL_KEY) || DEFAULT_SHEET_URL;
         let currentTab = 'day1'; // 'day1' ~ 'day5' 或 'expenses'
         let isSyncingCloud = false;
+        let hasUnsyncedChanges = false;
         let liveWeatherState = {
             status: 'loading',
             currentTemp: null,
@@ -995,6 +1000,7 @@
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     if (!parsed.budgetTwd) parsed.budgetTwd = 60000;
+                    if (typeof parsed.lastModified !== 'number') parsed.lastModified = 0;
                     return parsed;
                 }
             } catch (e) {
@@ -1004,17 +1010,22 @@
         }
 
         function saveData(skipCloudPush = false) {
+            if (!skipCloudPush) {
+                // 每次使用者在本機做修改，賦予最新時間戳，確保高於舊資料
+                appData.lastModified = Date.now();
+                hasUnsyncedChanges = true;
+            }
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
             } catch (e) {
                 console.error('儲存至本機失敗:', e);
             }
             if (!skipCloudPush && googleSheetUrl) {
-                pushToGoogleSheet(false);
+                pushToGoogleSheet(false, false);
             }
         }
 
-        // ==================== Google Sheets (Apps Script) 雲端資料庫讀寫 ====================
+        // ==================== Google Sheets (Apps Script) 防覆蓋雙向同步 ====================
         function updateCloudStatusUI(state, labelText) {
             const icon = document.getElementById('cloudSyncIcon');
             const badge = document.getElementById('cloudSyncBadgeText');
@@ -1058,22 +1069,52 @@
         }
 
         async function pullFromGoogleSheet(manual = false) {
-            if (!googleSheetUrl) return;
-            updateCloudStatusUI('syncing', '同步讀取中...');
+            if (!googleSheetUrl || isSyncingCloud) return;
+            // 若本機有尚未推送成功的修改，優先推送以免被覆蓋
+            if (hasUnsyncedChanges && !manual) {
+                await pushToGoogleSheet(false, false);
+                return;
+            }
+
+            isSyncingCloud = true;
+            updateCloudStatusUI('syncing', '檢查雲端版本...');
             try {
                 const res = await fetch(`${googleSheetUrl}?action=get&t=${Date.now()}`);
                 const result = await res.json();
                 if (result && result.status === 'ok') {
-                    if (result.data && Array.isArray(result.data.days)) {
-                        appData = result.data;
-                        if (!appData.budgetTwd) appData.budgetTwd = 60000;
-                        saveData(true);
-                        renderTabs();
-                        renderCurrentView();
-                        updateCloudStatusUI('synced', '已同步試算表');
-                        if (manual) showToast('已從 Google 試算表載入最新共用資料！');
+                    const cloudData = result.data;
+                    const cloudTs = Number(result.lastModified || (cloudData && cloudData.lastModified) || 0);
+                    const localTs = Number(appData.lastModified || 0);
+
+                    if (cloudData && Array.isArray(cloudData.days)) {
+                        if (manual || cloudTs > localTs || localTs === 0) {
+                            // 雲端資料較新（或手動強制拉取）➔ 安全套用雲端最新版
+                            appData = cloudData;
+                            if (!appData.budgetTwd) appData.budgetTwd = 60000;
+                            appData.lastModified = cloudTs || Date.now();
+                            hasUnsyncedChanges = false;
+                            saveData(true);
+                            renderTabs();
+                            renderCurrentView();
+                            updateCloudStatusUI('synced', '已同步試算表');
+                            if (manual || cloudTs > localTs) {
+                                showToast('已自動同步雲端試算表最新行程！');
+                            }
+                        } else if (localTs > cloudTs) {
+                            // 本機有較新的修改尚未寫上雲端 ➔ 立即補推上去
+                            isSyncingCloud = false;
+                            await pushToGoogleSheet(manual, false);
+                            return;
+                        } else {
+                            // 版本完全一致
+                            updateCloudStatusUI('synced', '已同步試算表');
+                        }
                     } else {
-                        await pushToGoogleSheet(manual);
+                        // 試算表目前是空的 ➔ 把預設行程初始化寫入試算表
+                        isSyncingCloud = false;
+                        appData.lastModified = Date.now();
+                        await pushToGoogleSheet(manual, true);
+                        return;
                     }
                 } else {
                     throw new Error('回傳格式異常');
@@ -1082,27 +1123,44 @@
                 console.error('讀取 Google 試算表失敗:', err);
                 updateCloudStatusUI('error', '同步失敗');
                 if (manual) showToast('讀取失敗，請確認 Apps Script 部署權限已設為「所有人」');
+            } finally {
+                isSyncingCloud = false;
             }
         }
 
-        async function pushToGoogleSheet(manual = false) {
-            if (!googleSheetUrl || isSyncingCloud) return;
+        async function pushToGoogleSheet(manual = false, forceOverwrite = false) {
+            if (!googleSheetUrl) return;
+            if (isSyncingCloud && !forceOverwrite) return;
             isSyncingCloud = true;
             updateCloudStatusUI('syncing', '寫入試算表中...');
             try {
+                if (!appData.lastModified) appData.lastModified = Date.now();
                 const res = await fetch(googleSheetUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({
                         action: 'save',
+                        force: forceOverwrite,
                         updatedAt: new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' }),
                         data: appData
                     })
                 });
                 const result = await res.json();
-                if (result && result.status === 'ok') {
+                if (result && result.status === 'conflict_pull_latest' && result.data) {
+                    // 偵測到另一台裝置（電腦/手機）剛剛比我們更早更新了試算表！自動接收最新版不覆蓋！
+                    appData = result.data;
+                    if (!appData.budgetTwd) appData.budgetTwd = 60000;
+                    appData.lastModified = Number(result.lastModified) || Date.now();
+                    hasUnsyncedChanges = false;
+                    saveData(true);
+                    renderTabs();
+                    renderCurrentView();
+                    updateCloudStatusUI('synced', '已同步最新版');
+                    showToast('偵測到雲端有更新版本，已自動為您同步！');
+                } else if (result && result.status === 'ok') {
+                    hasUnsyncedChanges = false;
                     updateCloudStatusUI('synced', '已同步試算表');
-                    if (manual) showToast('已成功將最新行程與記帳寫入 Google 試算表！');
+                    if (manual) showToast('已成功將最新資料寫入 Google 試算表！');
                 } else {
                     throw new Error('寫入失敗');
                 }
@@ -1116,61 +1174,105 @@
         }
 
         function copyAppsScriptCode() {
-            const scriptCode = `// 首爾五天四夜旅遊 APP - Google 試算表資料庫後端 (Apps Script)
+            const scriptCode = `// 首爾五天四夜旅遊 APP - Google 試算表資料庫後端 (防覆蓋版本控制 + 注意事項分頁)
 function doGet(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const dbSheet = getOrCreateSheet(ss, 'APP_DB');
-  const rawJson = dbSheet.getRange('A2').getValue();
+  const rawJson = dbSheet.getRange('B2').getValue();
+  const serverTs = Number(dbSheet.getRange('C2').getValue()) || 0;
   let parsedData = null;
   if (rawJson) {
     try { parsedData = JSON.parse(rawJson); } catch (err) {}
   }
   return ContentService.createTextOutput(JSON.stringify({
     status: 'ok',
+    lastModified: serverTs,
     data: parsedData
   })).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const body = JSON.parse(e.postData.contents);
-  const appData = body.data;
-  const updatedAt = body.updatedAt || new Date().toString();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
 
-  // 1. 儲存完整同步狀態至 APP_DB 分頁
-  const dbSheet = getOrCreateSheet(ss, 'APP_DB');
-  dbSheet.getRange('A1:B1').setValues([['最後同步時間', '完整JSON資料']]);
-  dbSheet.getRange('A2:B2').setValues([[updatedAt, JSON.stringify(appData)]]);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const body = JSON.parse(e.postData.contents);
+    const appData = body.data;
+    const updatedAt = body.updatedAt || new Date().toString();
+    const clientTs = Number(appData.lastModified) || Date.now();
+    const forceOverwrite = Boolean(body.force);
 
-  // 2. 同步輸出人類可讀的「行程總表」分頁
-  const itinSheet = getOrCreateSheet(ss, '行程總表');
-  itinSheet.clear();
-  const itinRows = [['天數', '日期', '時間', '分類', '景點/餐廳名稱', 'NaverMap關鍵字', '方案B名稱', '方案B關鍵字', '亮點說明']];
-  (appData.days || []).forEach(day => {
-    (day.items || []).forEach(item => {
-      itinRows.push([
-        day.label, day.date, item.time, item.category, item.title,
-        item.naverQuery || '', item.altTitle || '', item.altNaverQuery || '', item.note || ''
-      ]);
+    const dbSheet = getOrCreateSheet(ss, 'APP_DB');
+    const serverTs = Number(dbSheet.getRange('C2').getValue()) || 0;
+    const existingJson = dbSheet.getRange('B2').getValue();
+
+    if (!forceOverwrite && existingJson && serverTs > clientTs) {
+      let latestData = null;
+      try { latestData = JSON.parse(existingJson); } catch (err) {}
+      return ContentService.createTextOutput(JSON.stringify({
+        status: 'conflict_pull_latest',
+        lastModified: serverTs,
+        data: latestData
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    dbSheet.getRange('A1:C1').setValues([['最後同步時間', '完整JSON資料', '版本時間戳(ms)']]);
+    dbSheet.getRange('A2:C2').setValues([[updatedAt, JSON.stringify(appData), clientTs]]);
+
+    const itinSheet = getOrCreateSheet(ss, '行程總表');
+    itinSheet.clear();
+    const itinRows = [['天數', '日期', '時間', '分類', '景點/餐廳名稱', 'NaverMap關鍵字', '方案B名稱', '方案B關鍵字', '亮點說明']];
+    (appData.days || []).forEach(day => {
+      (day.items || []).forEach(item => {
+        itinRows.push([
+          day.label, day.date, item.time, item.category, item.title,
+          item.naverQuery || '', item.altTitle || '', item.altNaverQuery || '', item.note || ''
+        ]);
+      });
     });
-  });
-  itinSheet.getRange(1, 1, itinRows.length, 9).setValues(itinRows);
+    itinSheet.getRange(1, 1, itinRows.length, 9).setValues(itinRows);
 
-  // 3. 同步輸出人類可讀的「記帳明細」分頁
-  const expSheet = getOrCreateSheet(ss, '記帳明細');
-  expSheet.clear();
-  const rate = appData.exchangeRate || 42.5;
-  const expRows = [['日期', '分類', '項目名稱', '幣別', '原始金額', '約合台幣(TWD)', '付款方式']];
-  (appData.expenses || []).forEach(exp => {
-    const twd = exp.currency === 'TWD' ? exp.amount : Math.round(exp.amount / rate);
-    expRows.push([exp.day, exp.category, exp.title, exp.currency, exp.amount, twd, exp.payment]);
-  });
-  expSheet.getRange(1, 1, expRows.length, 7).setValues(expRows);
+    const expSheet = getOrCreateSheet(ss, '記帳明細');
+    expSheet.clear();
+    const rate = appData.exchangeRate || 42.5;
+    const expRows = [['日期', '分類', '項目名稱', '幣別', '原始金額', '約合台幣(TWD)', '付款方式']];
+    (appData.expenses || []).forEach(exp => {
+      const twd = exp.currency === 'TWD' ? exp.amount : Math.round(exp.amount / rate);
+      expRows.push([exp.day, exp.category, exp.title, exp.currency, exp.amount, twd, exp.payment]);
+    });
+    expSheet.getRange(1, 1, expRows.length, 7).setValues(expRows);
 
-  return ContentService.createTextOutput(JSON.stringify({
-    status: 'ok',
-    updatedAt: updatedAt
-  })).setMimeType(ContentService.MimeType.JSON);
+    const noteSheet = getOrCreateSheet(ss, '注意事項與提醒');
+    noteSheet.clear();
+    const noteRows = [
+      ['類別 / 天數', '日期', '完成狀態', '注意事項與檢查內容'],
+      ['航班資訊', '12/5 & 12/9', '必備', '訂位代號 ERN3VG｜去程 BR160 (15:15 桃園T2 -> 18:45 仁川T1)｜回程 BR155 (20:15 金浦 -> 22:00 松山T1)'],
+      ['住宿 1 (前兩晚)', '12/5 - 12/7', '司機卡', '樂天 L7 弘大飯店 (L7 홍대 / 서울 마포구 양화로 141)｜大廳設有 WOWPASS 換匯機台'],
+      ['住宿 2 (後兩晚)', '12/7 - 12/9', '司機卡', '九樹帕那斯明洞 2 號店 (나인트리 프리미어 호텔 명동 2 / 서울 중구 마른내로 28)｜3F 自選枕頭、大廳免費行李秤'],
+      ['行前必辦', '出發前72小時', '必備', '線上填寫韓國電子入境卡 (e-Arrival Card)；超商買女兒兒童 T-money 並出示護照登錄生日享半價'],
+      ['海關與行李禁忌', '全程注意', '嚴禁違規', '暖暖包與行動電源「嚴禁託運」必須隨身手提；日本 EVE 止痛藥「嚴禁帶入境韓國」；飯店不提供牙刷牙膏請自備'],
+      ['退稅提醒', '購物結帳時', '省錢必看', 'Olive Young、樂天超市等單筆消費滿 ₩15,000 出示「護照實體本」直接扣稅']
+    ];
+
+    (appData.days || []).forEach(day => {
+      if (day.weather && day.weather.tip) {
+        noteRows.push([\`\${day.label} 天氣穿搭\`, day.date, \`\${day.weather.temp} (\${day.weather.condition})\`, day.weather.tip]);
+      }
+      (day.reminders || []).forEach(rem => {
+        noteRows.push([\`\${day.label} 每日提醒\`, day.date, rem.done ? '✅ 已完成' : '⬜ 待辦', rem.text]);
+      });
+    });
+    noteSheet.getRange(1, 1, noteRows.length, 4).setValues(noteRows);
+
+    return ContentService.createTextOutput(JSON.stringify({
+      status: 'ok',
+      lastModified: clientTs,
+      updatedAt: updatedAt
+    })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function getOrCreateSheet(ss, name) {
@@ -1178,7 +1280,7 @@ function getOrCreateSheet(ss, name) {
   if (!sheet) sheet = ss.insertSheet(name);
   return sheet;
 }`;
-            copyText(scriptCode, 'Google Apps Script 程式碼');
+            copyText(scriptCode, '防覆蓋版 Google Apps Script 程式碼');
         }
 
         // ==================== 串接 Open-Meteo 氣象 API (首爾即時氣溫與預報) ====================
@@ -1312,6 +1414,18 @@ function getOrCreateSheet(ss, name) {
             }
             lucide.createIcons();
         }
+
+        // 當手機解鎖、從背景切換回網頁分頁，或每 20 秒自動背景檢查雲端是否有更新
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && googleSheetUrl) {
+                pullFromGoogleSheet(false);
+            }
+        });
+        setInterval(() => {
+            if (document.visibilityState === 'visible' && googleSheetUrl && !isSyncingCloud) {
+                pullFromGoogleSheet(false);
+            }
+        }, 20000);
 
         // ==================== 渲染每日天氣、提醒與行程 ====================
         function renderDayView(dayId) {
@@ -1998,7 +2112,11 @@ function getOrCreateSheet(ss, name) {
 
         function executeResetData() {
             appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
-            saveData();
+            appData.lastModified = Date.now();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            if (googleSheetUrl) {
+                pushToGoogleSheet(true, true);
+            }
             document.getElementById('resetConfirmModal').classList.add('hidden');
             toggleSettingsModal();
             initApp();
