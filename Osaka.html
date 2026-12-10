@@ -120,7 +120,7 @@
             <div>
               <p class="text-xs text-slate-300">分攤人數</p>
               <div class="flex items-center justify-end gap-1 mt-0.5">
-                <input id="peopleCountInput" type="number" min="1" value="1" class="w-16 text-center text-sm font-bold bg-white/10 border border-white/20 rounded-lg px-2 py-1 text-white focus:outline-none focus:border-amber-400" onchange="updatePeopleCount(this.value)" />
+                <input id="peopleCountInput" type="number" min="1" value="5" class="w-16 text-center text-sm font-bold bg-white/10 border border-white/20 rounded-lg px-2 py-1 text-white focus:outline-none focus:border-amber-400" onchange="updatePeopleCount(this.value)" />
                 <span class="text-xs text-slate-300">人</span>
               </div>
             </div>
@@ -266,9 +266,9 @@
         <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 space-y-1.5">
           <h4 class="font-bold text-rose-900 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation"></i> 旅遊禁忌與提醒</h4>
           <ul class="list-disc pl-5 space-y-1 text-slate-700 text-xs leading-relaxed">
-            <li><strong>酒廠參觀規定：</strong>Asahi 吹田工廠與壽酒造試飲後請勿自駕，務必攜帶護照備查年齡與預約憑證。</li>
+            <li><strong>伏見景點營業時間：</strong>寺田屋營業至 15:30、月桂冠大倉紀念館營業至 16:30，建議依表定順序優先走訪。</li>
             <li><strong>退稅與護照：</strong>採買模型、運動鞋、LOFT 與唐吉軻德滿 ¥5,000（未稅）可免稅，請隨身攜帶實體護照。</li>
-            <li><strong>預約餐廳準時：</strong>力丸烤肉與 Sumibi Yakitori Kibitaki 請準時抵達，避免取消手續費。</li>
+            <li><strong>預約餐廳準時：</strong>力丸烤肉請準時抵達，人類みな麺類沾麵建議 17:45 到場搶 18:00 第一輪入座。</li>
             <li><strong>酒類入境台灣限額：</strong>每位成年旅客免稅攜帶酒類上限為 1.5 公升（總計，不限瓶數），超量需申報。</li>
           </ul>
         </div>
@@ -464,7 +464,7 @@
     const DEFAULT_DATA = {
       lastModified: 1733800000000,
       budgetTwd: 60000,
-      peopleCount: 1,
+      peopleCount: 5,
       exchangeRate: 0.2052,
       rateUpdatedAt: "預設匯率（連線雲端可自動更新 Google Finance 即時匯率）",
       days: [
@@ -568,21 +568,27 @@
           id: "Day 3",
           shortLabel: "Day 3",
           dateLabel: "12/13 (日)",
-          title: "Day 3：清酒巡禮與 Asahi 啤酒見學",
-          subtitle: "換飯店至本町 → 高槻市富田酒造街 → Asahi 吹田工廠 → 百名店燒鳥",
+          title: "Day 3：伏見酒藏順走＋超人氣沾麵",
+          subtitle: "換飯店至本町 → 寺田屋 → 月桂冠 → 黃櫻 → 伏水酒藏小路 → 人類みな麺類沾麵",
           checklist: [
-            { id: "c3-1", text: "09:30 前完成 MIMARU 退房並移動寄放行李", done: false },
-            { id: "c3-2", text: "確認 Asahi 吹田工廠與 Kibitaki 預約確認信", done: false }
+            { id: "c3-1", text: "09:00 前完成 MIMARU 退房並移動至本町飯店寄放行李", done: false },
+            { id: "c3-2", text: "確認寺田屋 15:30 與月桂冠 16:30 營業時間", done: false },
+            { id: "c3-3", text: "17:45 抵達人類みな麺類搶 18:00 第一輪入座", done: false }
           ],
           spots: [
-            { id: "d3-1", time: "09:30", title: "Super Hotel Premier 大阪本町站前", category: "住宿", note: "MIMARU 退房後，移至本町飯店寄放行李", local: "スーパーホテルPremier大阪本町駅前", isDual: false, subSpots: [] },
-            { id: "d3-2", time: "10:30", title: "高槻市富田酒造街", category: "景點", note: "搭車前往擁有悠久歷史的富田酒造街散策", local: "高槻市 富田酒造街", isDual: false, subSpots: [] },
-            { id: "d3-3", time: "11:30", title: "高槻市車站周邊", category: "美食", note: "於車站周邊享用在地美食墊胃，準備下午開喝", local: "高槻駅", isDual: false, subSpots: [] },
-            { id: "d3-4", time: "13:00", title: "壽酒造 國乃長", category: "美食", note: "於酒廠直營吧台「クラノミ」品嚐限定清酒與精釀啤酒", local: "壽酒造 國乃長", isDual: false, subSpots: [] },
-            { id: "d3-5", time: "15:00", title: "Asahi Beer Museum (朝日啤酒吹田工廠)", category: "景點", note: "下午前往吹田工廠參觀歷史與產線，導覽後享用新鮮生啤酒試飲", local: "アサヒビールミュージアム 吹田工場", isDual: false, subSpots: [] },
-            { id: "d3-6", time: "17:30", title: "Super Hotel Premier 大阪本町站前", category: "住宿", note: "返回本町飯店辦理 Check-in，享受 Happy Hour 與天然溫泉", local: "スーパーホテルPremier大阪本町駅前", isDual: false, subSpots: [] },
-            { id: "d3-7", time: "19:00", title: "Sumibi Yakitori Kibitaki", category: "美食", note: "預約制 Tabelog 百名店，享受頂級備長炭烤雞肉串燒", local: "炭火焼鳥 きびたき", isDual: false, subSpots: [] },
-            { id: "d3-8", time: "21:00", title: "Super Hotel Premier 大阪本町站前", category: "住宿", note: "返回飯店泡湯休息", local: "スーパーホテルPremier大阪本町駅前", isDual: false, subSpots: [] }
+            { id: "d3-1", time: "09:00", title: "MIMARU大阪 心斎橋WEST 退房", category: "住宿", note: "五人拉大行李，建議直接搭計程車（約 5 分鐘）或搭地鐵四橋線前往新飯店。", local: "MIMARU大阪 心斎橋WEST", isDual: false, subSpots: [] },
+            { id: "d3-2", time: "09:30", title: "Super Hotel Premier 大阪本町站前 寄放行李", category: "住宿", note: "本町站 24 號出口旁（拖大行李建議走 23 號出口搭電梯）。", local: "スーパーホテルPremier大阪本町駅前", isDual: false, subSpots: [] },
+            { id: "d3-3", time: "09:45", title: "出發前往京都伏見", category: "交通", note: "本町站搭地鐵御堂筋線（1 站）至淀屋橋站，轉乘京阪本線「特急」往京都方向，約 40 分鐘抵達中書島站。", local: "淀屋橋駅", isDual: false, subSpots: [] },
+            { id: "d3-4", time: "10:40", title: "中書島站 → 寺田屋", category: "景點", note: "出站往北步行約 5 分鐘。營業至 15:30，排第一站最安心，參觀坂本龍馬歷史遺跡（停留約 35 分鐘）。", local: "寺田屋 伏見", isDual: false, subSpots: [] },
+            { id: "d3-5", time: "11:15", title: "小倉山莊（伏見店）", category: "購物", note: "就在寺田屋隔壁，順手採買仙貝伴手禮（營業至 18:00，重量輕好提，停留約 20 分鐘）。", local: "小倉山荘 伏見店", isDual: false, subSpots: [] },
+            { id: "d3-6", time: "11:40", title: "月桂冠大倉紀念館", category: "景點", note: "往東步行約 3 分鐘（營業至 16:30）。參觀百年釀酒器具、品飲紀念館限定清酒，庭院可免費喝伏見名水（停留約 50 分鐘）。", local: "月桂冠大倉記念館", isDual: false, subSpots: [] },
+            { id: "d3-7", time: "12:30", title: "龍馬通商店街 → 黃櫻酒造（Kizakura Kappa Country）", category: "景點", note: "沿龍馬通往北散步約 5–10 分鐘抵達黃櫻。免費逛河童資料館，在中庭或賣店試飲自釀「京都麥酒」精釀啤酒與清酒（停留約 1 小時）。", local: "黄桜カッパカントリー", isDual: false, subSpots: [] },
+            { id: "d3-8", time: "13:30", title: "伏水酒藏小路（午餐＋品酒）", category: "美食", note: "往北步行約 3 分鐘（11:00–22:00 全天無休）。避開正中午尖峰，點「十八藏品酒組」搭配拉麵、串燒、關東煮等跨店美食（停留約 1.5 小時）。", local: "伏水酒蔵小路", isDual: false, subSpots: [] },
+            { id: "d3-9", time: "15:15", title: "伏見大手筋商店街", category: "購物", note: "走出酒藏小路即達，一路往東逛有遮雨棚的在地商店街，順便散步消化、買點心或藥妝（停留約 1 小時 15 分鐘）。", local: "伏見大手筋商店街", isDual: false, subSpots: [] },
+            { id: "d3-10", time: "16:30", title: "伏見桃山站搭車回大阪", category: "交通", note: "商店街盡頭就是車站。搭京阪普通／準急（1 站）回中書島站轉「特急」至淀屋橋站（約 40 分鐘），再轉地鐵御堂筋線往北（3 站，約 7 分鐘）至「西中島南方站」（阪急南方站旁）。", local: "伏見桃山駅", isDual: false, subSpots: [] },
+            { id: "d3-11", time: "17:45", title: "人類みな麺類 つけ麺専門店", category: "美食", note: "出站步行約 2 分鐘，剛好趕上 18:00 晚間場開門搶第一輪入座，大啖招牌沾麵。", local: "人類みな麺類 つけ麺専門店", isDual: false, subSpots: [] },
+            { id: "d3-12", time: "19:15", title: "搭車返回本町", category: "交通", note: "從西中島南方站搭地鐵御堂筋線直達本町站（約 9 分鐘，免轉車）。", local: "西中島南方駅", isDual: false, subSpots: [] },
+            { id: "d3-13", time: "19:30", title: "Super Hotel Premier 大阪本町站前", category: "住宿", note: "辦理 Check-in 領行李進房，去大浴場「四季彩之湯」泡天然溫泉放鬆雙腿。", local: "スーパーホテルPremier大阪本町駅前", isDual: false, subSpots: [] }
           ]
         },
         {
