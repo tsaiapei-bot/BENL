@@ -1322,8 +1322,7 @@
       try {
         const res = await fetch(`${url}?action=get`);
         const json = await res.json();
-        if (json.status === "ok" && json.data && json.data.lastModified > appData.lastModified) {
-          appData = json.data;
+if (json.status === "ok" && json.data && (manual || json.data.lastModified > appData.lastModified)) {          appData = json.data;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
           renderTabs();
           currentTab === "expense" ? renderExpenses() : renderDay();
